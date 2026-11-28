@@ -21,9 +21,11 @@ from verify_workbooks import (  # noqa: E402
     _run_in_docker,
     evaluate_checks,
     load_registry,
+    main,
     preflight,
     sweep_stale_workspaces,
     validate_notebook,
+    verify_record,
 )
 
 
@@ -252,6 +254,55 @@ class VerifyWorkbooksTests(unittest.TestCase):
             removed = sweep_stale_workspaces(temp_root=base)
             self.assertEqual(removed, 1)
             self.assertFalse(stale.exists())
+
+    def _verify_with_executed(self, record, root, executed_path):
+        with patch("verify_workbooks._run_locally", return_value=(True, "", executed_path)):
+            return verify_record(record, root, {}, root / "artifacts", "img", "local")
+
+    def test_verify_record_reports_no_checks_instead_of_vacuous_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            write_notebook(root / "a.ipynb", [code_cell("c1", "1")])
+            record = WorkbookRecord("a", root / "a.ipynb", "live", (), (), 300)
+            result = self._verify_with_executed(record, root, root / "a.ipynb")
+            self.assertEqual(result.status, "NO_CHECKS")
+            self.assertEqual(result.detail, "no lesson checks to verify")
+
+    def test_gc_exits_nonzero_when_stale_workspace_survives_sweep(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            base = Path(temporary_directory)
+            (base / "workbook-qa-stuck").mkdir()
+            argv = ["verify_workbooks.py", "--gc"]
+            with (
+                patch("verify_workbooks.tempfile.gettempdir", return_value=str(base)),
+                patch.object(sys, "argv", argv),
+            ):
+                with patch("verify_workbooks.shutil.rmtree"):
+                    self.assertEqual(main(), 1)
+                self.assertEqual(main(), 0)
+
+    def test_invalid_executed_notebook_does_not_abort_the_batch(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            good_check = ({"kind": "cell_executed", "cell_id": "c1"},)
+            for name in ("a", "b"):
+                write_notebook(root / f"{name}.ipynb", [code_cell("c1", "1")])
+            (root / "bad.ipynb").write_text("{not json")
+            records = [
+                WorkbookRecord("a", root / "a.ipynb", "live", (), good_check, 300),
+                WorkbookRecord("b", root / "b.ipynb", "live", (), good_check, 300),
+            ]
+            executed = {"a": root / "bad.ipynb", "b": root / "b.ipynb"}
+            with patch(
+                "verify_workbooks._run_locally",
+                side_effect=lambda record, *_: (True, "", executed[record.slug]),
+            ):
+                results = [
+                    verify_record(record, root, {}, root / "artifacts", "img", "local")
+                    for record in records
+                ]
+            self.assertEqual([r.status for r in results], ["INVALID", "PASS"])
+            self.assertIn("executed notebook invalid: invalid JSON", results[0].detail)
 
 
 if __name__ == "__main__":
