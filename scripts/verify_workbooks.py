@@ -29,7 +29,7 @@ except ImportError:  # pragma: no cover - dependency is pinned for the project
 
 
 DEFAULT_TIMEOUT_SECONDS = 300
-TERMINAL_STATUSES = {"PASS", "FAIL", "BLOCKED", "INVALID", "TIMEOUT"}
+TERMINAL_STATUSES = {"PASS", "FAIL", "BLOCKED", "INVALID", "TIMEOUT", "NO_CHECKS"}
 
 
 @dataclass(frozen=True)
@@ -543,11 +543,24 @@ def verify_record(
             [],
             script_check=script_check,
         )
-    _, _, executed_notebook = validate_notebook(executed_path)
-    assert executed_notebook is not None
+    _, executed_detail, executed_notebook = validate_notebook(executed_path)
+    if executed_notebook is None:
+        return WorkbookResult(
+            record.slug,
+            str(record.path.relative_to(root)),
+            record.profile,
+            "INVALID",
+            time.monotonic() - started,
+            f"executed notebook invalid: {executed_detail}",
+            [],
+            script_check=script_check,
+        )
     checks = evaluate_checks(executed_notebook, record.checks, executed_path.parent)
-    status = "PASS" if all(result.passed for result in checks) else "FAIL"
-    detail = "verified" if status == "PASS" else "one or more lesson checks failed"
+    if not checks:
+        status, detail = "NO_CHECKS", "no lesson checks to verify"
+    else:
+        status = "PASS" if all(result.passed for result in checks) else "FAIL"
+        detail = "verified" if status == "PASS" else "one or more lesson checks failed"
     return WorkbookResult(
         record.slug,
         str(record.path.relative_to(root)),
@@ -619,7 +632,7 @@ def main() -> int:
     arguments = parser.parse_args()
     if arguments.gc:
         sweep_stale_workspaces()
-        return 0
+        return 1 if stale_workspaces() else 0
     if not arguments.all and not arguments.only and not arguments.resume:
         parser.error("choose --all, at least one --only slug, or --resume")
 
