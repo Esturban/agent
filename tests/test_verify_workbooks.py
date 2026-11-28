@@ -17,6 +17,7 @@ from repair_notebooks import (
 from verify_workbooks import (  # noqa: E402
     CheckResult,
     WorkbookRecord,
+    WorkbookResult,
     _copy_repository,
     _run_in_docker,
     evaluate_checks,
@@ -267,6 +268,18 @@ class VerifyWorkbooksTests(unittest.TestCase):
             result = self._verify_with_executed(record, root, root / "a.ipynb")
             self.assertEqual(result.status, "NO_CHECKS")
             self.assertEqual(result.detail, "no lesson checks to verify")
+
+    def test_main_exits_nonzero_when_a_record_ends_no_checks(self) -> None:
+        record = WorkbookRecord("a", Path("a.ipynb"), "live", (), (), 300)
+        result = WorkbookResult("a", "a.ipynb", "live", "NO_CHECKS", 0.0, "no lesson checks", [])
+        argv = ["verify_workbooks.py", "--only", "a", "--engine", "local"]
+        with (
+            patch.object(sys, "argv", argv),
+            patch("verify_workbooks.load_registry", return_value=[record]),
+            patch("verify_workbooks.verify_record", return_value=result),
+            patch("verify_workbooks.write_reports", return_value=(Path("r.json"), Path("r.md"))),
+        ):
+            self.assertEqual(main(), 1)
 
     def test_gc_exits_nonzero_when_stale_workspace_survives_sweep(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
