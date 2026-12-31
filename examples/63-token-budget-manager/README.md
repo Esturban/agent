@@ -12,7 +12,12 @@ teaching_ready: true
 python examples/63-token-budget-manager/main.py
 ```
 
-Token Budget Manager: tracks exact token usage per node using tiktoken, enforces a hard per-run budget (BUDGET_LIMIT=800), and short-circuits gracefully when the budget is exceeded — returning a partial answer with a warning instead of continuing. Shows a per-step token log (prompt + completion + total).
+Token Budget Manager: estimates token usage per research step using tiktoken (step prompt and reply only), checks a per-run budget (BUDGET_LIMIT=800) after each step, and short-circuits gracefully once it is reached — returning a partial answer with a warning instead of continuing. Shows a per-step token log (prompt + completion + total).
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model researches up to four steps; the script adds up tokens after each and stops at 800 with partial notes, otherwise a model writes a summary." src="workflow.svg">
+</picture>
 
 ---
 
