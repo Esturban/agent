@@ -11,7 +11,14 @@ teaching_ready: true
 python examples/82-redis-memory/main.py
 ```
 
-LangGraph with Redis-backed persistent memory: each session loads prior conversation turns from a Redis list, answers with full context, then appends the new exchange — surviving process restarts.
+LangGraph with Redis-backed persistent memory: each session loads prior conversation turns from a Redis list, answers with full context, then appends the new exchange; `main.py` clears and re-seeds that list at the start of each run.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A script seeds a chat history in Redis, then for three questions loads all earlier turns, lets a model answer with them, and saves the new exchange." src="workflow.svg">
+</picture>
+
+Compare with [94 Zep Memory Server](../94-zep-memory-server), which uses the same three steps with managed memory.
 
 ---
 

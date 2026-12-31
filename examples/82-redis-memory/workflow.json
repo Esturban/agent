@@ -1,0 +1,138 @@
+{
+  "id": "82-redis-memory",
+  "name": "Chat memory in Redis",
+  "purpose": "Answers that use earlier conversation turns kept in a database, for a developer adding memory to a chat.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "Redis",
+      "for": "Keeps the conversation as a list"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs load, answer and save in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Redis"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the script",
+      "lane": 0,
+      "source": "examples/82-redis-memory/main.py:9"
+    },
+    {
+      "id": "seed",
+      "type": "serviceTask",
+      "text": "Clear the list and add 5 sample turns",
+      "lane": 3,
+      "source": "examples/82-redis-memory/main.py:20"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load all earlier turns",
+      "lane": 3,
+      "source": "examples/82-redis-memory/src/workflow.py:23"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the question using those turns",
+      "lane": 2,
+      "source": "examples/82-redis-memory/src/workflow.py:37"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Add the question and answer to the list",
+      "lane": 3,
+      "source": "examples/82-redis-memory/src/workflow.py:44"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the question and answer",
+      "lane": 1,
+      "source": "examples/82-redis-memory/main.py:39"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More of the 3 questions left?",
+      "lane": 1,
+      "source": "examples/82-redis-memory/main.py:28"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Three answers on screen",
+      "lane": 0,
+      "source": "examples/82-redis-memory/main.py:39"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "seed"
+    },
+    {
+      "from": "seed",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "load",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Redis at localhost:6379",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Redis running locally"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
