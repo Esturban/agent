@@ -13,6 +13,11 @@ python examples/45-a2a-agent-handoff/main.py
 
 Demonstrates Agent-to-Agent (A2A) handoff with a structured Pydantic schema. Planner Agent creates an `AgentTask`, passes it to Executor Agent, then synthesizes the final result — agents communicate via typed contracts, not raw strings.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A planner model writes a fixed task form for a request, an executor model does the task, the planner polishes the result and it is printed." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph

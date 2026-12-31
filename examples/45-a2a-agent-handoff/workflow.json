@@ -1,0 +1,112 @@
+{
+  "id": "45-a2a-agent-handoff",
+  "name": "Planner to executor handoff",
+  "purpose": "A finished written answer to a request, after one model role writes a fixed task form and another carries it out.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of the task form"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the planner fill the form"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample request",
+      "lane": 0,
+      "source": "examples/45-a2a-agent-handoff/main.py:10"
+    },
+    {
+      "id": "plan",
+      "type": "serviceTask",
+      "text": "Planner writes a task form",
+      "lane": 2,
+      "source": "examples/45-a2a-agent-handoff/src/workflow.py:17"
+    },
+    {
+      "id": "do",
+      "type": "serviceTask",
+      "text": "Executor carries out the task",
+      "lane": 2,
+      "source": "examples/45-a2a-agent-handoff/src/workflow.py:31"
+    },
+    {
+      "id": "syn",
+      "type": "serviceTask",
+      "text": "Planner polishes the final answer",
+      "lane": 2,
+      "source": "examples/45-a2a-agent-handoff/src/workflow.py:44"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the task id and answer",
+      "lane": 1,
+      "source": "examples/45-a2a-agent-handoff/main.py:22"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Final answer on screen",
+      "lane": 0,
+      "source": "examples/45-a2a-agent-handoff/main.py:23"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "do"
+    },
+    {
+      "from": "do",
+      "to": "syn"
+    },
+    {
+      "from": "syn",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample requests held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
