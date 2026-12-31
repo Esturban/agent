@@ -1,0 +1,97 @@
+{
+  "id": "86-mixture-of-agents",
+  "name": "Mixture of Agents",
+  "purpose": "One combined answer built from three differently briefed replies, for someone who wants several viewpoints on a question.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the proposers, then the combiner"
+    },
+    {
+      "name": "Send",
+      "for": "Starts one proposer per persona at once"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Writes the three replies and combines them"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 questions",
+      "lane": 0,
+      "source": "examples/86-mixture-of-agents/main.py:15"
+    },
+    {
+      "id": "prop",
+      "type": "serviceTask",
+      "text": "Answer as 3 personas, all at once",
+      "lane": 2,
+      "source": "examples/86-mixture-of-agents/src/workflow.py:48"
+    },
+    {
+      "id": "agg",
+      "type": "serviceTask",
+      "text": "Combine the three replies into one",
+      "lane": 2,
+      "source": "examples/86-mixture-of-agents/src/workflow.py:62"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print previews and the combined answer",
+      "lane": 1,
+      "source": "examples/86-mixture-of-agents/main.py:27"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Combined answer on screen",
+      "lane": 0,
+      "source": "examples/86-mixture-of-agents/main.py:27"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "prop"
+    },
+    {
+      "from": "prop",
+      "to": "agg"
+    },
+    {
+      "from": "agg",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Personas and questions held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
