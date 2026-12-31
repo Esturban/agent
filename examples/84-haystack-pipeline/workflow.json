@@ -1,0 +1,145 @@
+{
+  "id": "84-haystack-pipeline",
+  "name": "Haystack question answering",
+  "purpose": "A short answer to each question drawn from a handful of stored notes, for someone comparing frameworks.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "Haystack Pipeline",
+      "for": "Passes data from one component to the next"
+    },
+    {
+      "name": "InMemoryDocumentStore",
+      "for": "Holds the 8 notes"
+    },
+    {
+      "name": "InMemoryBM25Retriever",
+      "for": "Ranks notes by matching words"
+    },
+    {
+      "name": "PromptBuilder",
+      "for": "Puts notes and question into one prompt"
+    },
+    {
+      "name": "OpenAIGenerator",
+      "for": "Calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the script",
+      "lane": 0,
+      "source": "examples/84-haystack-pipeline/main.py:20"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Store the 8 notes in memory",
+      "lane": 1,
+      "source": "examples/84-haystack-pipeline/src/workflow.py:31"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Rank the 8 notes by words in the question",
+      "lane": 1,
+      "source": "examples/84-haystack-pipeline/src/workflow.py:35"
+    },
+    {
+      "id": "prompt",
+      "type": "serviceTask",
+      "text": "Put notes and question into one prompt",
+      "lane": 1,
+      "source": "examples/84-haystack-pipeline/src/workflow.py:36"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer from those notes only",
+      "lane": 2,
+      "source": "examples/84-haystack-pipeline/src/workflow.py:37"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/84-haystack-pipeline/main.py:26"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More of the 4 questions left?",
+      "lane": 1,
+      "source": "examples/84-haystack-pipeline/main.py:23"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Four answers on screen",
+      "lane": 0,
+      "source": "examples/84-haystack-pipeline/main.py:26"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "prompt"
+    },
+    {
+      "from": "prompt",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "find",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Notes held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "haystack-ai 2.x installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -13,6 +13,11 @@ python examples/84-haystack-pipeline/main.py
 
 Haystack 2.x — stateless DAG pipeline: `InMemoryBM25Retriever → PromptBuilder → OpenAIGenerator`. Components connect via named ports with `pipeline.connect("source.output", "target.input")`. Contrast with LangGraph's shared mutable state: Haystack passes data explicitly between ports; no global state dict.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A script stores eight short notes, then for each of four questions ranks the notes by matching words and has a model answer from them." src="workflow.svg">
+</picture>
+
 ---
 
 ### Flow
