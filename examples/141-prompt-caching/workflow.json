@@ -1,0 +1,105 @@
+{
+  "id": "141-prompt-caching",
+  "name": "Prompt caching benchmark",
+  "purpose": "A printed comparison of tokens and reply time for 4 questions asked with and without prompt caching, for developers using Claude.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Anthropic API",
+      "for": "Takes each question, with and without cache"
+    },
+    {
+      "name": "claude-haiku-4-5-20251001",
+      "for": "The model that answers the questions"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with one set of rules and 4 questions",
+      "lane": 0,
+      "source": "examples/141-prompt-caching/main.py:30"
+    },
+    {
+      "id": "plain",
+      "type": "serviceTask",
+      "text": "Answer 4 questions one by one, no caching",
+      "lane": 2,
+      "source": "examples/141-prompt-caching/src/tools.py:6"
+    },
+    {
+      "id": "cached",
+      "type": "serviceTask",
+      "text": "Answer them again, asking for caching",
+      "lane": 2,
+      "source": "examples/141-prompt-caching/src/tools.py:22"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Work out token and cost savings, mean times",
+      "lane": 1,
+      "source": "examples/141-prompt-caching/src/workflow.py:27"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print both runs and the savings",
+      "lane": 1,
+      "source": "examples/141-prompt-caching/main.py:39"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Token and time comparison on screen",
+      "lane": 0,
+      "source": "examples/141-prompt-caching/main.py:44"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "plain"
+    },
+    {
+      "from": "plain",
+      "to": "cached"
+    },
+    {
+      "from": "cached",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Anthropic API",
+    "Sample rules and questions held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An Anthropic API key",
+    "LangGraph 0.2 to 0.5"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
