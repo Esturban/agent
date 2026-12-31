@@ -1,0 +1,175 @@
+{
+  "id": "29-llm-judge-harness",
+  "name": "A model grades a question answering system",
+  "purpose": "Scores from 1 to 5 on three points for each test answer, and their averages, for someone testing a system without answer keys.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "Writes the answers and also grades them"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns text into numbers for searching"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the stored texts for search"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 5 test questions",
+      "lane": 0,
+      "source": "examples/29-llm-judge-harness/main.py:53"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index the 5 stored texts",
+      "lane": 1,
+      "source": "examples/29-llm-judge-harness/src/tools.py:32"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find 2 texts for the next question",
+      "lane": 1,
+      "source": "examples/29-llm-judge-harness/src/tools.py:44"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer from those texts",
+      "lane": 2,
+      "source": "examples/29-llm-judge-harness/src/tools.py:46"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Score the answer on 3 points",
+      "lane": 2,
+      "source": "examples/29-llm-judge-harness/src/workflow.py:67"
+    },
+    {
+      "id": "q1",
+      "type": "exclusiveGateway",
+      "text": "Reply has a score block?",
+      "lane": 1,
+      "source": "examples/29-llm-judge-harness/src/workflow.py:74"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Keep the scores and notes",
+      "lane": 1,
+      "source": "examples/29-llm-judge-harness/src/workflow.py:75"
+    },
+    {
+      "id": "zero",
+      "type": "serviceTask",
+      "text": "Score it 0 on all 3 points",
+      "lane": 1,
+      "source": "examples/29-llm-judge-harness/src/workflow.py:76"
+    },
+    {
+      "id": "q2",
+      "type": "exclusiveGateway",
+      "text": "Another question?",
+      "lane": 1,
+      "source": "examples/29-llm-judge-harness/src/workflow.py:84"
+    },
+    {
+      "id": "avg",
+      "type": "serviceTask",
+      "text": "Average the scores",
+      "lane": 1,
+      "source": "examples/29-llm-judge-harness/main.py:62"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Per-answer and average scores printed",
+      "lane": 0,
+      "source": "examples/29-llm-judge-harness/main.py:69"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "answer"
+    },
+    {
+      "from": "answer",
+      "to": "judge"
+    },
+    {
+      "from": "judge",
+      "to": "q1"
+    },
+    {
+      "from": "q1",
+      "to": "keep",
+      "text": "Yes"
+    },
+    {
+      "from": "q1",
+      "to": "zero",
+      "text": "No"
+    },
+    {
+      "from": "keep",
+      "to": "q2"
+    },
+    {
+      "from": "zero",
+      "to": "q2"
+    },
+    {
+      "from": "q2",
+      "to": "find",
+      "text": "Yes"
+    },
+    {
+      "from": "q2",
+      "to": "avg",
+      "text": "No"
+    },
+    {
+      "from": "avg",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Test questions and texts held in the code",
+    "Scores printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
