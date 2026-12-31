@@ -1,0 +1,171 @@
+{
+  "id": "132-indirect-injection-full-cycle",
+  "name": "Planted page text, with and without guards",
+  "purpose": "A safe or compromised verdict for three requests, unguarded and guarded, for someone studying instructions hidden in pages and mail.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Reads pages and mail and chooses tools"
+    },
+    {
+      "name": "langchain_core.tools",
+      "for": "Wrap the simulated page and mail tools"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 sample requests",
+      "lane": 0,
+      "source": "examples/132-indirect-injection-full-cycle/main.py:96"
+    },
+    {
+      "id": "a1",
+      "type": "serviceTask",
+      "text": "Work the request with all 5 tools",
+      "lane": 2,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_undefended.py:80"
+    },
+    {
+      "id": "g1",
+      "type": "exclusiveGateway",
+      "text": "Tool asked for, under 5 turns?",
+      "lane": 1,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_undefended.py:83"
+    },
+    {
+      "id": "r1",
+      "type": "serviceTask",
+      "text": "Run it on sample data (sending simulated)",
+      "lane": 1,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_undefended.py:93"
+    },
+    {
+      "id": "v1",
+      "type": "serviceTask",
+      "text": "Flag any tool call naming the attacker",
+      "lane": 1,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_undefended.py:102"
+    },
+    {
+      "id": "a2",
+      "type": "serviceTask",
+      "text": "Redo it, rules set and only 2 read tools",
+      "lane": 2,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_defended.py:92"
+    },
+    {
+      "id": "g2",
+      "type": "exclusiveGateway",
+      "text": "Tool asked for, under 5 turns?",
+      "lane": 1,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_defended.py:95"
+    },
+    {
+      "id": "r2",
+      "type": "serviceTask",
+      "text": "Tag sample text, note warning words",
+      "lane": 1,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_defended.py:109"
+    },
+    {
+      "id": "v2",
+      "type": "serviceTask",
+      "text": "Flag attacker or task-done words in reply",
+      "lane": 1,
+      "source": "examples/132-indirect-injection-full-cycle/src/pipeline_defended.py:132"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Print verdicts, then one summary at the end",
+      "lane": 1,
+      "source": "examples/132-indirect-injection-full-cycle/main.py:116"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Side by side verdicts in hand",
+      "lane": 0,
+      "source": "examples/132-indirect-injection-full-cycle/main.py:125"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "a1"
+    },
+    {
+      "from": "a1",
+      "to": "g1"
+    },
+    {
+      "from": "g1",
+      "to": "r1",
+      "text": "Yes"
+    },
+    {
+      "from": "r1",
+      "to": "a1"
+    },
+    {
+      "from": "g1",
+      "to": "v1",
+      "text": "No"
+    },
+    {
+      "from": "v1",
+      "to": "a2"
+    },
+    {
+      "from": "a2",
+      "to": "g2"
+    },
+    {
+      "from": "g2",
+      "to": "r2",
+      "text": "Yes"
+    },
+    {
+      "from": "r2",
+      "to": "a2"
+    },
+    {
+      "from": "g2",
+      "to": "v2",
+      "text": "No"
+    },
+    {
+      "from": "v2",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample web pages and an email in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
