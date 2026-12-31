@@ -1,0 +1,136 @@
+{
+  "id": "144-qlora-finetuning",
+  "name": "Fine-tune a tiny model in 4-bit",
+  "purpose": "Memory use, the share of weights trained and the training loss from a short real fine-tune of a tiny model, for developers with a GPU.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "for": "The tiny model being trained"
+    },
+    {
+      "name": "transformers",
+      "for": "Loads the model and runs training"
+    },
+    {
+      "name": "peft",
+      "for": "Adds the small trainable layers"
+    },
+    {
+      "name": "bitsandbytes",
+      "for": "Holds the model weights in 4-bit"
+    },
+    {
+      "name": "datasets",
+      "for": "Holds the training rows"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start on a machine with a GPU",
+      "lane": 0,
+      "source": "examples/144-qlora-finetuning/main.py:22"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Download the tiny model, load it in 4-bit",
+      "lane": 1,
+      "source": "examples/144-qlora-finetuning/src/workflow.py:22"
+    },
+    {
+      "id": "lora",
+      "type": "serviceTask",
+      "text": "Add small trainable layers to it",
+      "lane": 1,
+      "source": "examples/144-qlora-finetuning/src/workflow.py:32"
+    },
+    {
+      "id": "count",
+      "type": "serviceTask",
+      "text": "Count trainable weights, read GPU memory",
+      "lane": 1,
+      "source": "examples/144-qlora-finetuning/src/workflow.py:33"
+    },
+    {
+      "id": "data",
+      "type": "serviceTask",
+      "text": "Repeat 5 sample Q and A pairs to 50 rows",
+      "lane": 1,
+      "source": "examples/144-qlora-finetuning/src/workflow.py:36"
+    },
+    {
+      "id": "train",
+      "type": "serviceTask",
+      "text": "Train the added layers for 30 steps",
+      "lane": 2,
+      "source": "examples/144-qlora-finetuning/src/workflow.py:47"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print memory, trainable share and loss",
+      "lane": 1,
+      "source": "examples/144-qlora-finetuning/main.py:24"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Training figures on screen",
+      "lane": 0,
+      "source": "examples/144-qlora-finetuning/main.py:28"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "lora"
+    },
+    {
+      "from": "lora",
+      "to": "count"
+    },
+    {
+      "from": "count",
+      "to": "data"
+    },
+    {
+      "from": "data",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Hugging Face Hub",
+    "GPU memory reading from nvidia-smi",
+    "Sample rows held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "A CUDA GPU, for example a Colab T4",
+    "torch, transformers, peft and bitsandbytes installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
