@@ -19,6 +19,11 @@ This example registers Python functions as SK plugins using `@kernel_function`, 
 the Kernel with `FunctionChoiceBehavior.Auto` so the LLM decides which plugins to call
 and in what sequence — the plugin/function-calling model vs. LangGraph's explicit graph.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="For each of three requests, a model chooses whether to search stored sample text, shorten it or list points, then writes an answer that is printed." src="workflow.svg">
+</picture>
+
 ---
 
 ### Architecture
