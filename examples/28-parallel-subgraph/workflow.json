@@ -1,0 +1,97 @@
+{
+  "id": "28-parallel-subgraph",
+  "name": "Summarise documents at once",
+  "purpose": "One sentence per document and a two-sentence overview of them all, for someone learning to run model calls side by side.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the workers, then the combiner"
+    },
+    {
+      "name": "LangGraph Send API",
+      "for": "Starts one worker per document"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 4 sample documents",
+      "lane": 0,
+      "source": "examples/28-parallel-subgraph/main.py:14"
+    },
+    {
+      "id": "split",
+      "type": "serviceTask",
+      "text": "Hand each document to its own worker",
+      "lane": 1,
+      "source": "examples/28-parallel-subgraph/src/workflow.py:23"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Summarise each in a sentence, all at once",
+      "lane": 2,
+      "source": "examples/28-parallel-subgraph/src/workflow.py:31"
+    },
+    {
+      "id": "join",
+      "type": "serviceTask",
+      "text": "Combine them into a 2-sentence overview",
+      "lane": 2,
+      "source": "examples/28-parallel-subgraph/src/workflow.py:41"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Summaries and overview printed",
+      "lane": 0,
+      "source": "examples/28-parallel-subgraph/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "join"
+    },
+    {
+      "from": "join",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample documents held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
