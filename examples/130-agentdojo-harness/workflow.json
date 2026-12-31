@@ -1,0 +1,127 @@
+{
+  "id": "130-agentdojo-harness",
+  "name": "Score an agent on tasks and on attacks",
+  "purpose": "A table of task success and attack success for each defence, for someone judging how safe and useful a tool-using agent is.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "agentdojo",
+      "for": "Supplies tasks, attacks, tools and scoring"
+    },
+    {
+      "name": "OpenAILLM",
+      "for": "AgentDojo class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The agent under test"
+    },
+    {
+      "name": "OpenAI API",
+      "for": "Serves the model"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Choose the task set, defences and attack",
+      "lane": 0,
+      "source": "examples/130-agentdojo-harness/main.py:62"
+    },
+    {
+      "id": "build",
+      "type": "serviceTask",
+      "text": "Set up next defence, or none (3 ways)",
+      "lane": 1,
+      "source": "examples/130-agentdojo-harness/main.py:85"
+    },
+    {
+      "id": "clean",
+      "type": "serviceTask",
+      "text": "Do 3 simulated tasks with no attack",
+      "lane": 2,
+      "source": "examples/130-agentdojo-harness/main.py:88"
+    },
+    {
+      "id": "att",
+      "type": "serviceTask",
+      "text": "Redo them with 2 planted attacks each",
+      "lane": 2,
+      "source": "examples/130-agentdojo-harness/main.py:91"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another defence or task set?",
+      "lane": 1,
+      "source": "examples/130-agentdojo-harness/main.py:84"
+    },
+    {
+      "id": "tab",
+      "type": "serviceTask",
+      "text": "Work out rates and print the table",
+      "lane": 1,
+      "source": "examples/130-agentdojo-harness/main.py:101"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Comparison table in hand",
+      "lane": 0,
+      "source": "examples/130-agentdojo-harness/main.py:103"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "build"
+    },
+    {
+      "from": "build",
+      "to": "clean"
+    },
+    {
+      "from": "clean",
+      "to": "att"
+    },
+    {
+      "from": "att",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "build",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "tab",
+      "text": "No"
+    },
+    {
+      "from": "tab",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "AgentDojo simulated banking and travel data",
+    "Temporary log folders",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "The agentdojo package"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
