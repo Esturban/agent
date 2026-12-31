@@ -1,0 +1,127 @@
+{
+  "id": "112-synthetic-training-data",
+  "name": "Synthetic training data with quality checks",
+  "purpose": "A file of labelled sample messages, written and checked by models, for someone preparing to train a tone classifier.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the stages"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "Writes the messages and judges them"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns messages into number lists"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "The model used to compare messages"
+    },
+    {
+      "name": "numpy",
+      "for": "Measures how alike two messages are"
+    },
+    {
+      "name": "JSONL",
+      "for": "File format of the output"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the data run",
+      "lane": 0,
+      "source": "examples/112-synthetic-training-data/main.py:11"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Write 6 messages for each of 3 tones",
+      "lane": 2,
+      "source": "examples/112-synthetic-training-data/src/workflow.py:40"
+    },
+    {
+      "id": "emb",
+      "type": "serviceTask",
+      "text": "Turn each message into numbers",
+      "lane": 2,
+      "source": "examples/112-synthetic-training-data/src/workflow.py:47"
+    },
+    {
+      "id": "dedup",
+      "type": "serviceTask",
+      "text": "Drop near copies, over 0.95 alike",
+      "lane": 1,
+      "source": "examples/112-synthetic-training-data/src/workflow.py:51"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Judge each label, one by one",
+      "lane": 2,
+      "source": "examples/112-synthetic-training-data/src/workflow.py:59"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Write the accepted ones to a file",
+      "lane": 1,
+      "source": "examples/112-synthetic-training-data/src/workflow.py:72"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Counts and file path printed",
+      "lane": 0,
+      "source": "examples/112-synthetic-training-data/main.py:12"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "emb"
+    },
+    {
+      "from": "emb",
+      "to": "dedup"
+    },
+    {
+      "from": "dedup",
+      "to": "judge"
+    },
+    {
+      "from": "judge",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "data/synthetic_train.jsonl",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
