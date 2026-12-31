@@ -1,0 +1,125 @@
+{
+  "id": "40-agent-observability",
+  "name": "Agent observability",
+  "purpose": "Answers to sample questions plus a report of calls, errors, time and tokens, for a developer who wants to watch a model's use.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "BaseCallbackHandler",
+      "for": "Records time, tokens and errors"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the sample questions",
+      "lane": 0,
+      "source": "examples/40-agent-observability/main.py:11"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Answer the next question",
+      "lane": 2,
+      "source": "examples/40-agent-observability/src/workflow.py:11"
+    },
+    {
+      "id": "rec",
+      "type": "serviceTask",
+      "text": "Record the time and tokens of the call",
+      "lane": 1,
+      "source": "examples/40-agent-observability/src/tools.py:21"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/40-agent-observability/main.py:14"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another question left?",
+      "lane": 1,
+      "source": "examples/40-agent-observability/main.py:11"
+    },
+    {
+      "id": "rep",
+      "type": "serviceTask",
+      "text": "Print the usage report",
+      "lane": 1,
+      "source": "examples/40-agent-observability/main.py:17"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers and usage report on screen",
+      "lane": 0,
+      "source": "examples/40-agent-observability/main.py:19"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "rec"
+    },
+    {
+      "from": "rec",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "ask",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "rep",
+      "text": "No"
+    },
+    {
+      "from": "rep",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
