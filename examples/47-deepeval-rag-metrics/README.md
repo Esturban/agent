@@ -14,6 +14,11 @@ python examples/47-deepeval-rag-metrics/main.py
 
 DeepEval RAG metrics deep-dive: Faithfulness, AnswerRelevancy, ContextualPrecision, ContextualRecall, and ContextualRelevancy. Build a ChromaDB RAG pipeline, run `deepeval.evaluate()` on a golden dataset, inject deliberate failures, and watch scores respond.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="For each sample question the script finds the three closest facts, a model answers using only those, and the answer is printed." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph
@@ -25,7 +30,7 @@ retrieve   ← Chroma similarity_search, k=3
   |
 generate   ← ChatOpenAI with retrieved context
   |
-END        (deepeval.evaluate() runs on the output)
+END        (in the notebook, deepeval.evaluate() scores the output)
 ```
 
 ### The 5 RAG Metrics

@@ -1,0 +1,102 @@
+{
+  "id": "47-deepeval-rag-metrics",
+  "name": "Answers from a fact list",
+  "purpose": "Answers to three sample questions drawn from a small fact list, ready to be scored for quality by a developer.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores and searches the facts"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/47-deepeval-rag-metrics/main.py:10"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find the 3 closest facts",
+      "lane": 1,
+      "source": "examples/47-deepeval-rag-metrics/src/workflow.py:30"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer using only those facts",
+      "lane": 2,
+      "source": "examples/47-deepeval-rag-metrics/src/workflow.py:38"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print question, answer and fact count",
+      "lane": 1,
+      "source": "examples/47-deepeval-rag-metrics/main.py:12"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/47-deepeval-rag-metrics/main.py:14"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Fact list and questions in the code",
+    "Search store held in memory",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
