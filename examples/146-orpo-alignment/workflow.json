@@ -1,0 +1,134 @@
+{
+  "id": "146-orpo-alignment",
+  "name": "Teach a tiny model preferred answers",
+  "purpose": "A score before and after a short real training run that pushes a tiny model toward the better of two answers, for developers learning alignment.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "for": "The tiny model being trained"
+    },
+    {
+      "name": "trl ORPOTrainer",
+      "for": "Trains on better and worse answer pairs"
+    },
+    {
+      "name": "transformers",
+      "for": "Loads the model"
+    },
+    {
+      "name": "torch",
+      "for": "Scores the answer pairs"
+    },
+    {
+      "name": "datasets",
+      "for": "Holds the answer pairs"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a tiny model and 30 steps",
+      "lane": 0,
+      "source": "examples/146-orpo-alignment/main.py:21"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load the tiny model",
+      "lane": 1,
+      "source": "examples/146-orpo-alignment/src/workflow.py:23"
+    },
+    {
+      "id": "data",
+      "type": "serviceTask",
+      "text": "Repeat 5 sample answer pairs to 20",
+      "lane": 1,
+      "source": "examples/146-orpo-alignment/src/workflow.py:24"
+    },
+    {
+      "id": "pre",
+      "type": "serviceTask",
+      "text": "Check which of 5 answer pairs it favours",
+      "lane": 2,
+      "source": "examples/146-orpo-alignment/src/workflow.py:26"
+    },
+    {
+      "id": "train",
+      "type": "serviceTask",
+      "text": "Train the whole model for 30 steps",
+      "lane": 2,
+      "source": "examples/146-orpo-alignment/src/workflow.py:31"
+    },
+    {
+      "id": "post",
+      "type": "serviceTask",
+      "text": "Check the same 5 pairs again",
+      "lane": 2,
+      "source": "examples/146-orpo-alignment/src/workflow.py:32"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print both scores, change and loss",
+      "lane": 1,
+      "source": "examples/146-orpo-alignment/main.py:23"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Before and after scores on screen",
+      "lane": 0,
+      "source": "examples/146-orpo-alignment/main.py:27"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "data"
+    },
+    {
+      "from": "data",
+      "to": "pre"
+    },
+    {
+      "from": "pre",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "post"
+    },
+    {
+      "from": "post",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Hugging Face Hub",
+    "Sample answer pairs held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "torch, transformers, trl and datasets installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
