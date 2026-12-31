@@ -1,0 +1,127 @@
+{
+  "id": "60-web-scraper-agent",
+  "name": "Ask questions of a web page",
+  "purpose": "An answer to each question about one web page, fetched and searched on the spot, for someone who does not want to read it all.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "requests",
+      "for": "Downloads the page"
+    },
+    {
+      "name": "BeautifulSoup",
+      "for": "Removes menus and footers"
+    },
+    {
+      "name": "RecursiveCharacterTextSplitter",
+      "for": "Cuts the text into pieces"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores text for search by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per sample question",
+      "lane": 0,
+      "source": "examples/60-web-scraper-agent/main.py:12"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Download the page",
+      "lane": 1,
+      "source": "examples/60-web-scraper-agent/src/workflow.py:24"
+    },
+    {
+      "id": "clean",
+      "type": "serviceTask",
+      "text": "Strip menus and cut into pieces",
+      "lane": 1,
+      "source": "examples/60-web-scraper-agent/src/workflow.py:27"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Store pieces and find the four closest",
+      "lane": 1,
+      "source": "examples/60-web-scraper-agent/src/workflow.py:32"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer from those pieces",
+      "lane": 2,
+      "source": "examples/60-web-scraper-agent/src/workflow.py:39"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/60-web-scraper-agent/main.py:19"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/60-web-scraper-agent/main.py:19"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "clean"
+    },
+    {
+      "from": "clean",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "A Wikipedia page",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
