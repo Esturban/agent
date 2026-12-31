@@ -28,5 +28,5 @@ python examples/123-agent-cost-tracking/main.py
 
 ## Key insight
 
-tiktoken counts tokens BEFORE the API call — you can enforce budget limits proactively.
+tiktoken counts tokens BEFORE the API call; the budget is checked after each call, so the run stops before the next paid one.
 CostTracker gives you per-node cost attribution for production cost governance.
