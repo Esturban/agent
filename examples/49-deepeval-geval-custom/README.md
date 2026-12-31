@@ -12,7 +12,12 @@ pip install deepeval
 python examples/49-deepeval-geval-custom/main.py
 ```
 
-G-Eval and custom metrics in DeepEval: define any evaluation criterion in natural language with `GEval(name, criteria, evaluation_steps)`, plus deterministic `BaseMetric` subclassing for exact-match and JSON schema checks.
+G-Eval and custom metrics in DeepEval: define any evaluation criterion in natural language with `GEval(name, criteria, evaluation_steps)`, plus deterministic `BaseMetric` subclassing for JSON schema and word count checks.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model briefly answers two sample questions and the script prints them; the scoring against custom rules is left to the notebook." src="workflow.svg">
+</picture>
 
 ---
 
@@ -23,7 +28,7 @@ START
   |
 generate   ← ChatOpenAI answers input query
   |
-END        (GEval + BaseMetric run on the output)
+END        (in the notebook, GEval + BaseMetric score outputs)
 ```
 
 ### Two metric types
