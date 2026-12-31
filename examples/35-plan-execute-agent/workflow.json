@@ -1,0 +1,114 @@
+{
+  "id": "35-plan-execute-agent",
+  "name": "Plan first, then do each step",
+  "purpose": "One combined response to a task, built from a plan carried out step by step, for someone learning to separate planning from doing.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the plan, the loop and the summary"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of the plan"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 2 tasks",
+      "lane": 0,
+      "source": "examples/35-plan-execute-agent/main.py:12"
+    },
+    {
+      "id": "plan",
+      "type": "serviceTask",
+      "text": "Break the task into 3 to 5 steps",
+      "lane": 2,
+      "source": "examples/35-plan-execute-agent/src/workflow.py:15"
+    },
+    {
+      "id": "do",
+      "type": "serviceTask",
+      "text": "Carry out the next step",
+      "lane": 2,
+      "source": "examples/35-plan-execute-agent/src/workflow.py:30"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Steps left?",
+      "lane": 1,
+      "source": "examples/35-plan-execute-agent/src/workflow.py:43"
+    },
+    {
+      "id": "syn",
+      "type": "serviceTask",
+      "text": "Combine all results into one response",
+      "lane": 2,
+      "source": "examples/35-plan-execute-agent/src/workflow.py:38"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Step count and final response printed",
+      "lane": 0,
+      "source": "examples/35-plan-execute-agent/main.py:14"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "do"
+    },
+    {
+      "from": "do",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "do",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "syn",
+      "text": "No"
+    },
+    {
+      "from": "syn",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample tasks held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
