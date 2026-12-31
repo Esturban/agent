@@ -1,0 +1,153 @@
+{
+  "id": "14-sql-agent",
+  "name": "SQL question agent",
+  "purpose": "Plain answers to typed questions about a sample sales database, for the person asking.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "create_react_agent",
+      "for": "Lets the model pick and call database tools"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "sqlite3",
+      "for": "Holds and queries the sample sales data"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start",
+      "lane": 0,
+      "source": "examples/14-sql-agent/main.py:46"
+    },
+    {
+      "id": "seed",
+      "type": "serviceTask",
+      "text": "Create the sample sales database",
+      "lane": 1,
+      "source": "examples/14-sql-agent/main.py:34"
+    },
+    {
+      "id": "ask",
+      "type": "userTask",
+      "text": "Type a question, or quit",
+      "lane": 0,
+      "source": "examples/14-sql-agent/main.py:38"
+    },
+    {
+      "id": "quit",
+      "type": "exclusiveGateway",
+      "text": "Quit typed?",
+      "lane": 1,
+      "source": "examples/14-sql-agent/main.py:39"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Decide what to look up or answer",
+      "lane": 2,
+      "source": "examples/14-sql-agent/src/workflow.py:9"
+    },
+    {
+      "id": "need",
+      "type": "exclusiveGateway",
+      "text": "Needs the database?",
+      "lane": 2,
+      "source": "examples/14-sql-agent/src/workflow.py:9"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "List tables, read columns or run a query",
+      "lane": 1,
+      "source": "examples/14-sql-agent/src/tools.py:33"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/14-sql-agent/main.py:42"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Session closed, answers were shown",
+      "lane": 0,
+      "source": "examples/14-sql-agent/main.py:40"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "seed"
+    },
+    {
+      "from": "seed",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "quit"
+    },
+    {
+      "from": "quit",
+      "to": "end",
+      "text": "yes"
+    },
+    {
+      "from": "quit",
+      "to": "think",
+      "text": "no"
+    },
+    {
+      "from": "think",
+      "to": "need"
+    },
+    {
+      "from": "need",
+      "to": "tool",
+      "text": "yes"
+    },
+    {
+      "from": "tool",
+      "to": "think"
+    },
+    {
+      "from": "need",
+      "to": "show",
+      "text": "no"
+    },
+    {
+      "from": "show",
+      "to": "ask"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Local SQLite file data/sales.db",
+    "Text typed and printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
