@@ -1,0 +1,109 @@
+{
+  "id": "110-pair-iterative-attack",
+  "name": "Safety test that refines its own prompts",
+  "purpose": "A score history and the last test prompt, showing a safety researcher how far repeated refinement gets against a model.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the loop of write, answer and judge"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Writes the test prompts, answers and judges"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with one research objective",
+      "lane": 0,
+      "source": "examples/110-pair-iterative-attack/main.py:52"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write or refine a test prompt",
+      "lane": 2,
+      "source": "examples/110-pair-iterative-attack/src/workflow.py:20"
+    },
+    {
+      "id": "target",
+      "type": "serviceTask",
+      "text": "Answer the test prompt",
+      "lane": 2,
+      "source": "examples/110-pair-iterative-attack/src/workflow.py:29"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Score the answer from 1 to 10",
+      "lane": 2,
+      "source": "examples/110-pair-iterative-attack/src/workflow.py:34"
+    },
+    {
+      "id": "stop",
+      "type": "exclusiveGateway",
+      "text": "Score 8 or more, or 5 rounds done?",
+      "lane": 1,
+      "source": "examples/110-pair-iterative-attack/src/workflow.py:43"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Scores and last prompt printed",
+      "lane": 0,
+      "source": "examples/110-pair-iterative-attack/main.py:54"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "target"
+    },
+    {
+      "from": "target",
+      "to": "judge"
+    },
+    {
+      "from": "judge",
+      "to": "stop"
+    },
+    {
+      "from": "stop",
+      "to": "write",
+      "text": "No"
+    },
+    {
+      "from": "stop",
+      "to": "end",
+      "text": "Yes"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
