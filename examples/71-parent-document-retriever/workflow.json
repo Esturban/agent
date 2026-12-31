@@ -1,0 +1,142 @@
+{
+  "id": "71-parent-document-retriever",
+  "name": "Search small pieces, answer from big ones",
+  "purpose": "Answers to sample AI questions built from larger passages found through small ones, for someone studying retrieval.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ParentDocumentRetriever",
+      "for": "Finds small pieces and returns their larger parts"
+    },
+    {
+      "name": "RecursiveCharacterTextSplitter",
+      "for": "Cuts texts into large and small pieces"
+    },
+    {
+      "name": "Chroma",
+      "for": "Searches the small pieces"
+    },
+    {
+      "name": "InMemoryStore",
+      "for": "Holds the larger parts"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that writes the answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 3 sample questions",
+      "lane": 0,
+      "source": "examples/71-parent-document-retriever/main.py:11"
+    },
+    {
+      "id": "idx",
+      "type": "serviceTask",
+      "text": "Index texts in 600 and 100 character pieces",
+      "lane": 1,
+      "source": "examples/71-parent-document-retriever/src/workflow.py:40"
+    },
+    {
+      "id": "ret",
+      "type": "serviceTask",
+      "text": "Find small pieces, return their larger parts",
+      "lane": 1,
+      "source": "examples/71-parent-document-retriever/src/workflow.py:43"
+    },
+    {
+      "id": "kid",
+      "type": "serviceTask",
+      "text": "Search small pieces again, for the counts",
+      "lane": 1,
+      "source": "examples/71-parent-document-retriever/src/workflow.py:44"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Answer from the larger parts",
+      "lane": 2,
+      "source": "examples/71-parent-document-retriever/src/workflow.py:53"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another question?",
+      "lane": 1,
+      "source": "examples/71-parent-document-retriever/main.py:11"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Piece sizes and answer on screen",
+      "lane": 0,
+      "source": "examples/71-parent-document-retriever/main.py:23"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "idx"
+    },
+    {
+      "from": "idx",
+      "to": "ret"
+    },
+    {
+      "from": "ret",
+      "to": "kid"
+    },
+    {
+      "from": "kid",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "ret",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Chroma vector store",
+    "Sample texts held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
