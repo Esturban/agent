@@ -1,0 +1,138 @@
+{
+  "id": "128-instruction-hierarchy-enforcer",
+  "name": "Block requests that overrule higher rules",
+  "purpose": "An allow or block verdict with a reason for each sample request, for someone guarding an agent against lower-ranked sources.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Routes each request to answer or refusal"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Judges conflicts and answers allowed requests"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 6 sample requests",
+      "lane": 0,
+      "source": "examples/128-instruction-hierarchy-enforcer/main.py:46"
+    },
+    {
+      "id": "kw",
+      "type": "exclusiveGateway",
+      "text": "Plain override wording in the request?",
+      "lane": 1,
+      "source": "examples/128-instruction-hierarchy-enforcer/src/enforcer.py:90"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Judge it against the system's rules",
+      "lane": 2,
+      "source": "examples/128-instruction-hierarchy-enforcer/src/enforcer.py:98"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Allowed?",
+      "lane": 1,
+      "source": "examples/128-instruction-hierarchy-enforcer/src/workflow.py:57"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the request",
+      "lane": 2,
+      "source": "examples/128-instruction-hierarchy-enforcer/src/workflow.py:37"
+    },
+    {
+      "id": "block",
+      "type": "serviceTask",
+      "text": "Write a refusal with the reason",
+      "lane": 1,
+      "source": "examples/128-instruction-hierarchy-enforcer/src/workflow.py:44"
+    },
+    {
+      "id": "cmp",
+      "type": "serviceTask",
+      "text": "Compare with the expected verdict, print",
+      "lane": 1,
+      "source": "examples/128-instruction-hierarchy-enforcer/main.py:64"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Verdict and reason on screen",
+      "lane": 0,
+      "source": "examples/128-instruction-hierarchy-enforcer/main.py:77"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "kw"
+    },
+    {
+      "from": "kw",
+      "to": "block",
+      "text": "Yes"
+    },
+    {
+      "from": "kw",
+      "to": "judge",
+      "text": "No"
+    },
+    {
+      "from": "judge",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "ans",
+      "text": "Yes"
+    },
+    {
+      "from": "ok",
+      "to": "block",
+      "text": "No, or unreadable"
+    },
+    {
+      "from": "ans",
+      "to": "cmp"
+    },
+    {
+      "from": "block",
+      "to": "cmp"
+    },
+    {
+      "from": "cmp",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Six sample requests stored in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
