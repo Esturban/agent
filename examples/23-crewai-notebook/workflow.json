@@ -1,0 +1,191 @@
+{
+  "id": "23-crewai-notebook",
+  "name": "Agent team patterns workshop",
+  "purpose": "Drafts and comparisons from teams of model agents, for someone learning how such teams are set up.",
+  "stack": [
+    {
+      "name": "Jupyter notebook",
+      "for": "Runs the workshop cell by cell"
+    },
+    {
+      "name": "CrewAI",
+      "for": "Defines agents, tasks and teams"
+    },
+    {
+      "name": "openai/gpt-4o-mini",
+      "for": "The model behind every agent and the manager"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of one answer"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Open the notebook and run it",
+      "lane": 0,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:20"
+    },
+    {
+      "id": "seq",
+      "type": "serviceTask",
+      "text": "Research a topic, then write an intro",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:397"
+    },
+    {
+      "id": "hier",
+      "type": "serviceTask",
+      "text": "Rerun it with a manager assigning work",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:495"
+    },
+    {
+      "id": "cmp",
+      "type": "serviceTask",
+      "text": "Print outputs and token use of both",
+      "lane": 1,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:516"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "Compare two frameworks using a sample lookup",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:661"
+    },
+    {
+      "id": "shape",
+      "type": "serviceTask",
+      "text": "Return a comparison in a fixed shape",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:799"
+    },
+    {
+      "id": "vars",
+      "type": "serviceTask",
+      "text": "Research again with filled-in blanks",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:843"
+    },
+    {
+      "id": "verbose",
+      "type": "serviceTask",
+      "text": "Show each step of one short task",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:922"
+    },
+    {
+      "id": "back",
+      "type": "serviceTask",
+      "text": "Try a weak and a detailed agent profile",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:971"
+    },
+    {
+      "id": "try",
+      "type": "userTask",
+      "text": "Try the exercises",
+      "lane": 0,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:1019"
+    },
+    {
+      "id": "fact",
+      "type": "serviceTask",
+      "text": "Sample answer: add a fact checker",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:1184"
+    },
+    {
+      "id": "fact2",
+      "type": "serviceTask",
+      "text": "Run that team again under a manager",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:1211"
+    },
+    {
+      "id": "aud",
+      "type": "serviceTask",
+      "text": "Write for two topics and audiences",
+      "lane": 2,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:1266"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Printed outputs to compare",
+      "lane": 0,
+      "source": "examples/23-crewai-notebook/crewai_workbook.ipynb:1268"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "seq"
+    },
+    {
+      "from": "seq",
+      "to": "hier"
+    },
+    {
+      "from": "hier",
+      "to": "cmp"
+    },
+    {
+      "from": "cmp",
+      "to": "tool"
+    },
+    {
+      "from": "tool",
+      "to": "shape"
+    },
+    {
+      "from": "shape",
+      "to": "vars"
+    },
+    {
+      "from": "vars",
+      "to": "verbose"
+    },
+    {
+      "from": "verbose",
+      "to": "back"
+    },
+    {
+      "from": "back",
+      "to": "try"
+    },
+    {
+      "from": "try",
+      "to": "fact"
+    },
+    {
+      "from": "fact",
+      "to": "fact2"
+    },
+    {
+      "from": "fact2",
+      "to": "aud"
+    },
+    {
+      "from": "aud",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Small lookup list in the notebook"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
