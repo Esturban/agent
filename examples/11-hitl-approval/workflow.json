@@ -1,0 +1,130 @@
+{
+  "id": "11-hitl-approval",
+  "name": "Ask a person before a risky action",
+  "purpose": "A printed record of whether a risky action was approved or cancelled by the person running it; nothing is really deleted.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the two steps in order"
+    },
+    {
+      "name": "interrupt and Command",
+      "for": "Pause the run and resume with the answer"
+    },
+    {
+      "name": "MemorySaver",
+      "for": "Holds the paused run in memory"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the script",
+      "lane": 0,
+      "source": "examples/11-hitl-approval/main.py:19"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Take a fixed delete request",
+      "lane": 1,
+      "source": "examples/11-hitl-approval/src/workflow.py:18"
+    },
+    {
+      "id": "pause",
+      "type": "serviceTask",
+      "text": "Pause and show the action",
+      "lane": 1,
+      "source": "examples/11-hitl-approval/src/workflow.py:24"
+    },
+    {
+      "id": "decide",
+      "type": "userTask",
+      "text": "Type y to approve, anything else no",
+      "lane": 0,
+      "source": "examples/11-hitl-approval/main.py:38"
+    },
+    {
+      "id": "which",
+      "type": "exclusiveGateway",
+      "text": "Approved?",
+      "lane": 1,
+      "source": "examples/11-hitl-approval/src/workflow.py:25"
+    },
+    {
+      "id": "yes",
+      "type": "serviceTask",
+      "text": "Record it as executed (nothing runs)",
+      "lane": 1,
+      "source": "examples/11-hitl-approval/src/workflow.py:26"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Record it as cancelled",
+      "lane": 1,
+      "source": "examples/11-hitl-approval/src/workflow.py:27"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Outcome printed on screen",
+      "lane": 0,
+      "source": "examples/11-hitl-approval/main.py:49"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "pause"
+    },
+    {
+      "from": "pause",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "which"
+    },
+    {
+      "from": "which",
+      "to": "yes",
+      "text": "Yes"
+    },
+    {
+      "from": "which",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "yes",
+      "to": "end"
+    },
+    {
+      "from": "no",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Keyboard input",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "Python with LangGraph installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
