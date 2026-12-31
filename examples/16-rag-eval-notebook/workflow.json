@@ -1,0 +1,195 @@
+{
+  "id": "16-rag-eval-notebook",
+  "name": "Scoring a document question system",
+  "purpose": "Scores showing how well answers stick to the retrieved text, for someone tuning a question-answering setup.",
+  "stack": [
+    {
+      "name": "Jupyter notebook",
+      "for": "Runs the workshop cell by cell"
+    },
+    {
+      "name": "Ragas",
+      "for": "Scores faithfulness, relevancy and recall"
+    },
+    {
+      "name": "Chroma",
+      "for": "Finds the closest passages"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into vectors for search"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "Writes the answers"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "Grades the answers"
+    },
+    {
+      "name": "datasets",
+      "for": "Holds the rows to be scored"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Open the notebook and run it",
+      "lane": 0,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:20"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index six short notes about Python",
+      "lane": 1,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:276"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer 5 test questions from 2 passages",
+      "lane": 2,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:444"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Grade the answers on three measures",
+      "lane": 2,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:569"
+    },
+    {
+      "id": "detail",
+      "type": "serviceTask",
+      "text": "Print scores and the weakest questions",
+      "lane": 1,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:599"
+    },
+    {
+      "id": "k1",
+      "type": "serviceTask",
+      "text": "Answer again from only 1 passage",
+      "lane": 2,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:729"
+    },
+    {
+      "id": "score1",
+      "type": "serviceTask",
+      "text": "Grade the 1-passage answers",
+      "lane": 2,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:739"
+    },
+    {
+      "id": "loose",
+      "type": "serviceTask",
+      "text": "Answer again with a looser instruction",
+      "lane": 2,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:792"
+    },
+    {
+      "id": "score2",
+      "type": "serviceTask",
+      "text": "Grade the looser answers",
+      "lane": 2,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:802"
+    },
+    {
+      "id": "table",
+      "type": "serviceTask",
+      "text": "Print the three setups side by side",
+      "lane": 1,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:846"
+    },
+    {
+      "id": "try",
+      "type": "userTask",
+      "text": "Try three exercises",
+      "lane": 0,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:889"
+    },
+    {
+      "id": "keys",
+      "type": "serviceTask",
+      "text": "Run and grade the sample solutions",
+      "lane": 2,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:1049"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Score tables to compare",
+      "lane": 0,
+      "source": "examples/16-rag-eval-notebook/rag_eval_workbook.ipynb:1243"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "answer"
+    },
+    {
+      "from": "answer",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "detail"
+    },
+    {
+      "from": "detail",
+      "to": "k1"
+    },
+    {
+      "from": "k1",
+      "to": "score1"
+    },
+    {
+      "from": "score1",
+      "to": "loose"
+    },
+    {
+      "from": "loose",
+      "to": "score2"
+    },
+    {
+      "from": "score2",
+      "to": "table"
+    },
+    {
+      "from": "table",
+      "to": "try"
+    },
+    {
+      "from": "try",
+      "to": "keys"
+    },
+    {
+      "from": "keys",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "In-memory Chroma store",
+    "Sample notes and questions in the notebook"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [
+    "22-hybrid-search-rag points to it for tuning its search weights"
+  ],
+  "read": "code"
+}
