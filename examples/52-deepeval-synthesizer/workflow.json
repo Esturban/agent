@@ -1,0 +1,93 @@
+{
+  "id": "52-deepeval-synthesizer",
+  "name": "Answer test questions from documents",
+  "purpose": "Printed answers to two hand-written test questions, drawn from six short documents, for someone learning to test a question answerer.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores text for search by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per test question",
+      "lane": 0,
+      "source": "examples/52-deepeval-synthesizer/main.py:10"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find the three closest documents",
+      "lane": 1,
+      "source": "examples/52-deepeval-synthesizer/src/workflow.py:26"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer from those documents only",
+      "lane": 2,
+      "source": "examples/52-deepeval-synthesizer/src/workflow.py:32"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the question and answer",
+      "lane": 1,
+      "source": "examples/52-deepeval-synthesizer/main.py:12"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/52-deepeval-synthesizer/main.py:13"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample documents held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
