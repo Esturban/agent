@@ -1,0 +1,134 @@
+{
+  "id": "24-graph-rag",
+  "name": "Answers from a fact network",
+  "purpose": "Answers to sample questions from facts linked between names, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Wires the steps and the branches"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "NetworkX",
+      "for": "Holds the facts as a network of links"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of facts and names"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start",
+      "lane": 0,
+      "source": "examples/24-graph-rag/main.py:29"
+    },
+    {
+      "id": "pull",
+      "type": "serviceTask",
+      "text": "Pull facts from 10 sentences, one by one",
+      "lane": 2,
+      "source": "examples/24-graph-rag/src/workflow.py:65"
+    },
+    {
+      "id": "net",
+      "type": "serviceTask",
+      "text": "Link the facts into a network",
+      "lane": 1,
+      "source": "examples/24-graph-rag/src/workflow.py:67"
+    },
+    {
+      "id": "names",
+      "type": "serviceTask",
+      "text": "Pick the names in each of 4 questions",
+      "lane": 2,
+      "source": "examples/24-graph-rag/src/workflow.py:84"
+    },
+    {
+      "id": "links",
+      "type": "serviceTask",
+      "text": "Collect their direct links, at most 12",
+      "lane": 1,
+      "source": "examples/24-graph-rag/src/workflow.py:118"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Answer only from those facts",
+      "lane": 2,
+      "source": "examples/24-graph-rag/src/workflow.py:122"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print names, facts and answer",
+      "lane": 1,
+      "source": "examples/24-graph-rag/main.py:25"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers on screen",
+      "lane": 0,
+      "source": "examples/24-graph-rag/main.py:25"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pull"
+    },
+    {
+      "from": "pull",
+      "to": "net"
+    },
+    {
+      "from": "net",
+      "to": "names"
+    },
+    {
+      "from": "names",
+      "to": "links"
+    },
+    {
+      "from": "links",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample sentences in src/tools.py",
+    "In-memory NetworkX graph"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

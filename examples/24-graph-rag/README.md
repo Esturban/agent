@@ -14,7 +14,12 @@ teaching_ready: true
 python examples/24-graph-rag/main.py
 ```
 
-Implements **Graph RAG** in LangGraph: an LLM extracts `(subject, predicate, object)` triples from each document into a NetworkX directed graph, then answers queries by traversing entity neighbours rather than similarity-ranking documents. The key insight is that multi-hop questions — "who founded the company that makes LangGraph?" — require connecting facts *across* documents. Vector search finds documents similar to the query; graph traversal finds the relational path between entities, surfacing answers that similarity alone cannot reach. Inspired by Microsoft's GraphRAG (Edge et al., 2024).
+Implements **Graph RAG** in LangGraph: an LLM extracts `(subject, predicate, object)` triples from each document into a NetworkX directed graph, then answers queries by traversing entity neighbours rather than similarity-ranking documents. The key insight is that multi-hop questions — "who founded the company that makes LangGraph?" — require connecting facts *across* documents. Vector search finds documents similar to the query; this example collects the direct links of each entity named in the question, which can come from different documents. Inspired by Microsoft's GraphRAG (Edge et al., 2024).
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model turns sample sentences into linked facts, then answers each question using only the direct links of the names it mentions." src="workflow.svg">
+</picture>
 
 ---
 
@@ -40,6 +45,6 @@ Question: "Who founded the company that makes LangGraph?"
 Vector RAG:  retrieves docs about LangGraph → finds "LangGraph is built on LangChain"
              → misses the connection to Harrison Chase (different document)
 
-Graph RAG:   LangGraph → [built_on] → LangChain → [founded_by] → Harrison Chase
-             → answers correctly via two-hop traversal
+Graph RAG:   direct links of LangGraph only; one of them may name Harrison Chase
+             → answers from those direct links
 ```
