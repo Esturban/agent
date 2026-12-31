@@ -1,0 +1,156 @@
+{
+  "id": "8-new-idea-gen",
+  "name": "Propose product ideas from free tools",
+  "purpose": "A file of product ideas, 5 to 10 requested, that combine free developer tools, for the person running it.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs list reading, then idea writing"
+    },
+    {
+      "name": "requests",
+      "for": "Downloads the free tool list"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-mini",
+      "for": "Writes the ideas"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of tools and ideas"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the script",
+      "lane": 0,
+      "source": "examples/8-new-idea-gen/main.py:135"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Download the list of free tools",
+      "lane": 1,
+      "source": "examples/8-new-idea-gen/src/tools.py:21"
+    },
+    {
+      "id": "parse",
+      "type": "serviceTask",
+      "text": "Pull out tool names and categories",
+      "lane": 1,
+      "source": "examples/8-new-idea-gen/src/tools.py:38"
+    },
+    {
+      "id": "ideas",
+      "type": "serviceTask",
+      "text": "Ask for 5 to 10 product ideas",
+      "lane": 2,
+      "source": "examples/8-new-idea-gen/src/agent.py:81"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read the ideas out of the reply",
+      "lane": 1,
+      "source": "examples/8-new-idea-gen/src/agent.py:99"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Were ideas found?",
+      "lane": 1,
+      "source": "examples/8-new-idea-gen/src/agent.py:117"
+    },
+    {
+      "id": "add",
+      "type": "serviceTask",
+      "text": "Add a fixed score and next steps",
+      "lane": 1,
+      "source": "examples/8-new-idea-gen/src/agent.py:128"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save the ideas to a file",
+      "lane": 1,
+      "source": "examples/8-new-idea-gen/main.py:106"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Ideas saved in a JSON file",
+      "lane": 0,
+      "source": "examples/8-new-idea-gen/main.py:122"
+    },
+    {
+      "id": "none",
+      "type": "endEvent",
+      "text": "Run ends with no ideas saved",
+      "lane": 0,
+      "source": "examples/8-new-idea-gen/main.py:61"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "parse"
+    },
+    {
+      "from": "parse",
+      "to": "ideas"
+    },
+    {
+      "from": "ideas",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "add",
+      "text": "Yes"
+    },
+    {
+      "from": "ok",
+      "to": "none",
+      "text": "No"
+    },
+    {
+      "from": "add",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "free-for-dev list on GitHub",
+    "JSON file in data/ideas"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "A Brave API key",
+    "Internet access"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
