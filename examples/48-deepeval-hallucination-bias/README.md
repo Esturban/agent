@@ -14,6 +14,11 @@ python examples/48-deepeval-hallucination-bias/main.py
 
 DeepEval safety metrics: HallucinationMetric, BiasMetric, ToxicityMetric. Deliberately injects failing outputs to show scores respond correctly. Explains the Faithfulness vs Hallucination distinction and includes math definitions.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="For each sample source text a model answers one question with the text and again without it, and both answers are printed side by side." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph

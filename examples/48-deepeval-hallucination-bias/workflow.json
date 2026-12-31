@@ -1,0 +1,93 @@
+{
+  "id": "48-deepeval-hallucination-bias",
+  "name": "Answers with and without source",
+  "purpose": "Two answers to the same question, one given a source text and one not, for a developer comparing how they differ.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample source text",
+      "lane": 0,
+      "source": "examples/48-deepeval-hallucination-bias/main.py:12"
+    },
+    {
+      "id": "g",
+      "type": "serviceTask",
+      "text": "Answer using only the source text",
+      "lane": 2,
+      "source": "examples/48-deepeval-hallucination-bias/src/workflow.py:25"
+    },
+    {
+      "id": "f",
+      "type": "serviceTask",
+      "text": "Answer the same question with no source",
+      "lane": 2,
+      "source": "examples/48-deepeval-hallucination-bias/src/workflow.py:32"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the source and both answers",
+      "lane": 1,
+      "source": "examples/48-deepeval-hallucination-bias/main.py:16"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Two answers on screen to compare",
+      "lane": 0,
+      "source": "examples/48-deepeval-hallucination-bias/main.py:18"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "g"
+    },
+    {
+      "from": "g",
+      "to": "f"
+    },
+    {
+      "from": "f",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample source texts in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
