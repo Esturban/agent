@@ -1,0 +1,143 @@
+{
+  "id": "137-deerflow-runtime-workbook",
+  "name": "DeerFlow runtime workbook",
+  "purpose": "A live, printed comparison table of three agent patterns from a running DeerFlow server, for someone operating it from a notebook.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the notebook cells"
+    },
+    {
+      "name": "Jupyter notebook",
+      "for": "The console the person works in"
+    },
+    {
+      "name": "DeerFlow",
+      "for": "The running agent server that does the work"
+    },
+    {
+      "name": "httpx",
+      "for": "Calls the server and reads the live stream"
+    },
+    {
+      "name": "python-dotenv",
+      "for": "Loads settings from a .env file"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "DeerFlow"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Run the notebook cells",
+      "lane": 0,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:72"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Check that the server answers",
+      "lane": 1,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:72"
+    },
+    {
+      "id": "up",
+      "type": "exclusiveGateway",
+      "text": "Server reachable?",
+      "lane": 1,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:72"
+    },
+    {
+      "id": "stop",
+      "type": "endEvent",
+      "text": "Stop with a message to start the server",
+      "lane": 0,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:77"
+    },
+    {
+      "id": "upload",
+      "type": "serviceTask",
+      "text": "Upload 3 short notes, one by one",
+      "lane": 1,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:86"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Work on the request for a comparison table",
+      "lane": 2,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:94"
+    },
+    {
+      "id": "stream",
+      "type": "serviceTask",
+      "text": "Print the answer as it arrives, count events",
+      "lane": 1,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:94"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Show the full answer and a guide table",
+      "lane": 1,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:102"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer shown in the notebook",
+      "lane": 0,
+      "source": "examples/137-deerflow-runtime-workbook/deerflow_runtime_workbook.ipynb:102"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "up"
+    },
+    {
+      "from": "up",
+      "to": "stop",
+      "text": "No"
+    },
+    {
+      "from": "up",
+      "to": "upload",
+      "text": "Yes"
+    },
+    {
+      "from": "upload",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "stream"
+    },
+    {
+      "from": "stream",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "DeerFlow server API",
+    "3 sample notes held in the notebook",
+    "Text shown in the notebook"
+  ],
+  "needs": [
+    "A running DeerFlow server"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
