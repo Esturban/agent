@@ -1,0 +1,145 @@
+{
+  "id": "62-async-langgraph",
+  "name": "Morning briefing from four sources at once",
+  "purpose": "A one-sentence morning briefing from four stand-in data sources read at the same time, for someone learning to save waiting time.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "asyncio.gather",
+      "for": "Waits on four tasks at once"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the briefing",
+      "lane": 0,
+      "source": "examples/62-async-langgraph/main.py:16"
+    },
+    {
+      "id": "w",
+      "type": "serviceTask",
+      "text": "Get weather (simulated)",
+      "lane": 1,
+      "source": "examples/62-async-langgraph/src/workflow.py:22"
+    },
+    {
+      "id": "n",
+      "type": "serviceTask",
+      "text": "Get news (simulated)",
+      "lane": 1,
+      "source": "examples/62-async-langgraph/src/workflow.py:23"
+    },
+    {
+      "id": "c",
+      "type": "serviceTask",
+      "text": "Get calendar (simulated)",
+      "lane": 1,
+      "source": "examples/62-async-langgraph/src/workflow.py:24"
+    },
+    {
+      "id": "k",
+      "type": "serviceTask",
+      "text": "Get share price (simulated)",
+      "lane": 1,
+      "source": "examples/62-async-langgraph/src/workflow.py:25"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Write a one-sentence briefing",
+      "lane": 2,
+      "source": "examples/62-async-langgraph/src/workflow.py:35"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the facts, briefing and time",
+      "lane": 1,
+      "source": "examples/62-async-langgraph/main.py:19"
+    },
+    {
+      "id": "again",
+      "type": "serviceTask",
+      "text": "Run it all again, showing words live",
+      "lane": 2,
+      "source": "examples/62-async-langgraph/main.py:26"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Briefing on screen",
+      "lane": 0,
+      "source": "examples/62-async-langgraph/main.py:32"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "w"
+    },
+    {
+      "from": "start",
+      "to": "n"
+    },
+    {
+      "from": "start",
+      "to": "c"
+    },
+    {
+      "from": "start",
+      "to": "k"
+    },
+    {
+      "from": "w",
+      "to": "sum"
+    },
+    {
+      "from": "n",
+      "to": "sum"
+    },
+    {
+      "from": "c",
+      "to": "sum"
+    },
+    {
+      "from": "k",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "again"
+    },
+    {
+      "from": "again",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Made-up weather, news, calendar and share data",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
