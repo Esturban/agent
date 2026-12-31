@@ -11,7 +11,12 @@ teaching_ready: true
 python examples/31-multi-agent-debate/main.py
 ```
 
-Two LLM agents argue opposing sides of a topic — Solver A argues for specialization, Solver B for generalization — exchanging critiques for `MAX_ROUNDS` rounds before a judge LLM selects the stronger position.
+Two LLM agents argue opposing sides of a topic — Solver A argues for specialization, Solver B for generalization — each critiquing the other and revising with its own critique, for `MAX_ROUNDS` critique rounds, before a judge LLM selects the stronger position.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Two model debaters argue for specialising and for generalising, critique each other in two rounds with one revision between, and a model judge picks a winner." src="workflow.svg">
+</picture>
 
 ---
 
@@ -20,9 +25,9 @@ Two LLM agents argue opposing sides of a topic — Solver A argues for specializ
 ```
 START
   |
-solve_a   ← opens with SPECIALIZATION argument (or refines using B's critique)
+solve_a   ← opens with SPECIALIZATION argument (or refines using A's own critique of B)
   |
-solve_b   ← opens with GENERALIZATION argument (or refines using A's critique)
+solve_b   ← opens with GENERALIZATION argument (or refines using B's own critique of A)
   |
 debate    ← each agent critiques the other's position; round++
   |
