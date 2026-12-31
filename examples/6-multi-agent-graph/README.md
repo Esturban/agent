@@ -11,7 +11,12 @@ teaching_ready: true
 python examples/6-multi-agent-graph/main.py
 ```
 
-Two specialist agents in a single LangGraph: **ProductQnA** answers product questions, **OrdersAgent** handles order lookup and quantity updates. A supervisor node routes messages between them based on intent.
+Two specialist agents in a single LangGraph: **ProductQnA** answers product questions, **OrdersAgent** handles order lookup and quantity updates. A router node sends each message to one of them, or to a small-talk reply, based on intent.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each scripted shop message is sorted by a model into product, order, small talk or other, handled by that branch, and the reply is printed." src="workflow.svg">
+</picture>
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent/blob/master/examples/6-multi-agent-graph/multi_agent_graph_workbook.ipynb)
 
@@ -22,10 +27,10 @@ Two specialist agents in a single LangGraph: **ProductQnA** answers product ques
 ```
 START
   ↓
-supervisor   ← routes message by intent
+Router   ← names the kind of message
   ↓
-  ├─ product question ──► product_qna_agent  ─► supervisor
-  └─ order request    ──► orders_agent       ─► supervisor
-  ↓
-  └─ FINISH ──────────────────────────────────► END
+  ├─ PRODUCT   ──► Product_Agent ─► END
+  ├─ ORDER     ──► Orders_Agent  ─► END
+  ├─ SMALLTALK ──► Small_Talk    ─► END
+  └─ END       ──────────────────► END
 ```
