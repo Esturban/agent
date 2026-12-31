@@ -1,0 +1,238 @@
+{
+  "id": "9-prospect-searx",
+  "name": "Draft outreach using your own search",
+  "purpose": "A spreadsheet of connections made in a date window, each with a drafted outreach message, score and source links, for you to use.",
+  "stack": [
+    {
+      "name": "pandas",
+      "for": "Reads and writes the spreadsheets"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs research, then writing"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the models"
+    },
+    {
+      "name": "alibaba/tongyi-deepresearch-30b-a3b:free",
+      "for": "Plans searches and sums up facts"
+    },
+    {
+      "name": "gpt-5-mini",
+      "for": "Writes the outreach message"
+    },
+    {
+      "name": "OpenRouter",
+      "for": "Serves the research model"
+    },
+    {
+      "name": "SearxSearchWrapper",
+      "for": "Calls a self-hosted SearXNG search"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of the records"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "SearXNG server"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a connections spreadsheet",
+      "lane": 0,
+      "source": "examples/9-prospect-searx/main.py:222"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read it and keep a date window",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/main.py:38"
+    },
+    {
+      "id": "queries",
+      "type": "serviceTask",
+      "text": "Plan searches and pick search engines",
+      "lane": 2,
+      "source": "examples/9-prospect-searx/src/agent.py:104"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Run up to 3 searches, 5 results each",
+      "lane": 3,
+      "source": "examples/9-prospect-searx/src/tools.py:63"
+    },
+    {
+      "id": "facts",
+      "type": "serviceTask",
+      "text": "Sum up company and industry facts",
+      "lane": 2,
+      "source": "examples/9-prospect-searx/src/agent.py:187"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Keep only lines that carry a link",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/src/agent.py:202"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Draft a short message and a score",
+      "lane": 2,
+      "source": "examples/9-prospect-searx/src/agent.py:277"
+    },
+    {
+      "id": "links",
+      "type": "serviceTask",
+      "text": "Attach up to 3 source links",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/src/agent.py:293"
+    },
+    {
+      "id": "error",
+      "type": "exclusiveGateway",
+      "text": "Did research or drafting hit an error?",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/main.py:100"
+    },
+    {
+      "id": "gaveup",
+      "type": "exclusiveGateway",
+      "text": "Did all 3 tries end in an error?",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/main.py:105"
+    },
+    {
+      "id": "partial",
+      "type": "serviceTask",
+      "text": "Save the finished rows and stop",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/main.py:186"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More people left?",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/main.py:119"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save the spreadsheet with drafts",
+      "lane": 1,
+      "source": "examples/9-prospect-searx/main.py:199"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Drafts ready in a spreadsheet",
+      "lane": 0,
+      "source": "examples/9-prospect-searx/main.py:217"
+    },
+    {
+      "id": "stop",
+      "type": "endEvent",
+      "text": "Run stopped with the error shown",
+      "lane": 0,
+      "source": "examples/9-prospect-searx/main.py:190"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "queries"
+    },
+    {
+      "from": "queries",
+      "to": "search"
+    },
+    {
+      "from": "search",
+      "to": "facts"
+    },
+    {
+      "from": "facts",
+      "to": "keep"
+    },
+    {
+      "from": "keep",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "links"
+    },
+    {
+      "from": "links",
+      "to": "error"
+    },
+    {
+      "from": "error",
+      "to": "gaveup",
+      "text": "Yes"
+    },
+    {
+      "from": "error",
+      "to": "more",
+      "text": "No"
+    },
+    {
+      "from": "gaveup",
+      "to": "partial",
+      "text": "Yes"
+    },
+    {
+      "from": "gaveup",
+      "to": "queries",
+      "text": "No, try again"
+    },
+    {
+      "from": "partial",
+      "to": "stop"
+    },
+    {
+      "from": "more",
+      "to": "queries",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "save",
+      "text": "No"
+    },
+    {
+      "from": "save",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenRouter API",
+    "OpenAI API",
+    "SearXNG search server",
+    "Connections spreadsheet in and out"
+  ],
+  "needs": [
+    "An OpenRouter API key",
+    "An OpenAI API key",
+    "A running SearXNG server",
+    "A LinkedIn connections export"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
