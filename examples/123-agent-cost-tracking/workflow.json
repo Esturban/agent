@@ -1,0 +1,153 @@
+{
+  "id": "123-agent-cost-tracking",
+  "name": "Three model steps with a spending limit",
+  "purpose": "A short research summary with a cost figure for each step, for a developer who needs to cap what an agent spends.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps and checks the limit"
+    },
+    {
+      "name": "tiktoken",
+      "for": "Counts the word pieces (tokens) of each call"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that does the work"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a 0.05 USD limit",
+      "lane": 0,
+      "source": "examples/123-agent-cost-tracking/main.py:17"
+    },
+    {
+      "id": "plan",
+      "type": "serviceTask",
+      "text": "Plan the task in 3 steps",
+      "lane": 2,
+      "source": "examples/123-agent-cost-tracking/src/workflow.py:41"
+    },
+    {
+      "id": "g1",
+      "type": "exclusiveGateway",
+      "text": "Spent the limit or more?",
+      "lane": 1,
+      "source": "examples/123-agent-cost-tracking/src/workflow.py:104"
+    },
+    {
+      "id": "exec",
+      "type": "serviceTask",
+      "text": "Carry out the plan",
+      "lane": 2,
+      "source": "examples/123-agent-cost-tracking/src/workflow.py:51"
+    },
+    {
+      "id": "g2",
+      "type": "exclusiveGateway",
+      "text": "Spent the limit or more?",
+      "lane": 1,
+      "source": "examples/123-agent-cost-tracking/src/workflow.py:108"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Summarize the result in 2 sentences",
+      "lane": 2,
+      "source": "examples/123-agent-cost-tracking/src/workflow.py:61"
+    },
+    {
+      "id": "stop",
+      "type": "serviceTask",
+      "text": "Stop: budget limit reached",
+      "lane": 1,
+      "source": "examples/123-agent-cost-tracking/src/workflow.py:77"
+    },
+    {
+      "id": "rep",
+      "type": "serviceTask",
+      "text": "Print cost per step and total",
+      "lane": 1,
+      "source": "examples/123-agent-cost-tracking/src/workflow.py:123"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Summary and cost on screen",
+      "lane": 0,
+      "source": "examples/123-agent-cost-tracking/main.py:18"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "g1"
+    },
+    {
+      "from": "g1",
+      "to": "exec",
+      "text": "No"
+    },
+    {
+      "from": "g1",
+      "to": "stop",
+      "text": "Yes"
+    },
+    {
+      "from": "exec",
+      "to": "g2"
+    },
+    {
+      "from": "g2",
+      "to": "sum",
+      "text": "No"
+    },
+    {
+      "from": "g2",
+      "to": "stop",
+      "text": "Yes"
+    },
+    {
+      "from": "sum",
+      "to": "rep"
+    },
+    {
+      "from": "stop",
+      "to": "rep"
+    },
+    {
+      "from": "rep",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Price table held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
