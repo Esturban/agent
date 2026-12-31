@@ -1,0 +1,134 @@
+{
+  "id": "90-least-to-most",
+  "name": "Least-to-most step-by-step solving",
+  "purpose": "An answer to a multi-step word problem, built from smaller questions solved in order, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample problem",
+      "lane": 0,
+      "source": "examples/90-least-to-most/main.py:15"
+    },
+    {
+      "id": "split",
+      "type": "serviceTask",
+      "text": "Split into sub-questions, easiest first",
+      "lane": 2,
+      "source": "examples/90-least-to-most/src/workflow.py:47"
+    },
+    {
+      "id": "found",
+      "type": "exclusiveGateway",
+      "text": "Any numbered sub-questions?",
+      "lane": 1,
+      "source": "examples/90-least-to-most/src/workflow.py:53"
+    },
+    {
+      "id": "stop",
+      "type": "endEvent",
+      "text": "Run stops without an answer",
+      "lane": 0,
+      "source": "examples/90-least-to-most/src/workflow.py:54"
+    },
+    {
+      "id": "solve",
+      "type": "serviceTask",
+      "text": "Solve the next one, using earlier answers",
+      "lane": 2,
+      "source": "examples/90-least-to-most/src/workflow.py:75"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More sub-questions left?",
+      "lane": 1,
+      "source": "examples/90-least-to-most/src/workflow.py:85"
+    },
+    {
+      "id": "final",
+      "type": "serviceTask",
+      "text": "Write the final answer from all steps",
+      "lane": 2,
+      "source": "examples/90-least-to-most/src/workflow.py:99"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Steps and final answer printed",
+      "lane": 0,
+      "source": "examples/90-least-to-most/main.py:34"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "found"
+    },
+    {
+      "from": "found",
+      "to": "solve",
+      "text": "Yes"
+    },
+    {
+      "from": "found",
+      "to": "stop",
+      "text": "No"
+    },
+    {
+      "from": "solve",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "solve",
+      "text": "Yes, one per sub-question"
+    },
+    {
+      "from": "more",
+      "to": "final",
+      "text": "No"
+    },
+    {
+      "from": "final",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample problems held in the code",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
