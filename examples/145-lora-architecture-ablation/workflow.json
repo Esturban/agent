@@ -118,7 +118,7 @@
     "Text printed on screen"
   ],
   "needs": [
-    "torch, transformers and peft installed"
+    "torch, transformers, peft and datasets installed"
   ],
   "needed_by": [],
   "read": "code"
