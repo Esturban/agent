@@ -188,8 +188,6 @@
   "needs": [
     "An OpenAI API key"
   ],
-  "needed_by": [
-    "22-hybrid-search-rag points to it for tuning its search weights"
-  ],
+  "needed_by": [],
   "read": "code"
 }
