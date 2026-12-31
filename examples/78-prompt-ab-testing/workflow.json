@@ -1,0 +1,143 @@
+{
+  "id": "78-prompt-ab-testing",
+  "name": "Prompt A/B test",
+  "purpose": "A table comparing two ways of asking the same five questions, and which one won, for someone choosing a prompt.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with five test questions",
+      "lane": 0,
+      "source": "examples/78-prompt-ab-testing/main.py:17"
+    },
+    {
+      "id": "a",
+      "type": "serviceTask",
+      "text": "Answer with the short-answer prompt",
+      "lane": 2,
+      "source": "examples/78-prompt-ab-testing/src/workflow.py:21"
+    },
+    {
+      "id": "sa",
+      "type": "serviceTask",
+      "text": "Score A: word count over 100, max 1",
+      "lane": 1,
+      "source": "examples/78-prompt-ab-testing/src/workflow.py:23"
+    },
+    {
+      "id": "b",
+      "type": "serviceTask",
+      "text": "Answer with the detailed-answer prompt",
+      "lane": 2,
+      "source": "examples/78-prompt-ab-testing/src/workflow.py:29"
+    },
+    {
+      "id": "sb",
+      "type": "serviceTask",
+      "text": "Score B: word count over 100, max 1",
+      "lane": 1,
+      "source": "examples/78-prompt-ab-testing/src/workflow.py:31"
+    },
+    {
+      "id": "row",
+      "type": "serviceTask",
+      "text": "Print both scores and the higher one",
+      "lane": 1,
+      "source": "examples/78-prompt-ab-testing/main.py:23"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More questions left?",
+      "lane": 1,
+      "source": "examples/78-prompt-ab-testing/main.py:17"
+    },
+    {
+      "id": "avg",
+      "type": "serviceTask",
+      "text": "Average the scores and name the winner",
+      "lane": 1,
+      "source": "examples/78-prompt-ab-testing/main.py:27"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Comparison table and winner on screen",
+      "lane": 0,
+      "source": "examples/78-prompt-ab-testing/main.py:30"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "sa"
+    },
+    {
+      "from": "sa",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "sb"
+    },
+    {
+      "from": "sb",
+      "to": "row"
+    },
+    {
+      "from": "row",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "a",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "avg",
+      "text": "No"
+    },
+    {
+      "from": "avg",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Prompts and questions held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
