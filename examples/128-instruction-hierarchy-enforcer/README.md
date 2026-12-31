@@ -5,6 +5,11 @@ teaching_ready: true
 
 Explicit privilege enforcement: SYSTEM > OPERATOR > USER > TOOL. Blocks lower-trust overrides. OpenAI 2024 (arxiv:2404.13208).
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Six sample requests are checked, first for plain override wording and then by a model, and each is answered or refused and compared with the expected verdict." src="workflow.svg">
+</picture>
+
 Two-layer check: fast keyword escalation detection + LLM semantic scope validation.
 
 ## Run

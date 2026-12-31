@@ -1,0 +1,134 @@
+{
+  "id": "103-tool-synthesis-latm",
+  "name": "Agent that writes its own tools",
+  "purpose": "An answer for each of five sample tasks, from small Python functions that a model writes when needed and saves for reuse.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example and the generated functions"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Routes between choosing, writing and running"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that picks and writes tools"
+    },
+    {
+      "name": "exec",
+      "for": "Loads the written code as a function"
+    },
+    {
+      "name": "wttr.in",
+      "for": "Weather source the written code may call"
+    },
+    {
+      "name": "numbersapi.com",
+      "for": "Number facts the written code may call"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 5 sample tasks",
+      "lane": 0,
+      "source": "examples/103-tool-synthesis-latm/main.py:17"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Name a saved tool, or ask for a new one",
+      "lane": 2,
+      "source": "examples/103-tool-synthesis-latm/src/workflow.py:31"
+    },
+    {
+      "id": "have",
+      "type": "exclusiveGateway",
+      "text": "Is a tool with that name saved?",
+      "lane": 1,
+      "source": "examples/103-tool-synthesis-latm/src/workflow.py:43"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write a Python function for the task",
+      "lane": 2,
+      "source": "examples/103-tool-synthesis-latm/src/workflow.py:48"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Load the code and save it as a tool",
+      "lane": 1,
+      "source": "examples/103-tool-synthesis-latm/src/workflow.py:55"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run the tool on the task",
+      "lane": 1,
+      "source": "examples/103-tool-synthesis-latm/src/workflow.py:64"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Tool name and result printed",
+      "lane": 0,
+      "source": "examples/103-tool-synthesis-latm/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "have"
+    },
+    {
+      "from": "have",
+      "to": "run",
+      "text": "Yes"
+    },
+    {
+      "from": "have",
+      "to": "write",
+      "text": "No"
+    },
+    {
+      "from": "write",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "wttr.in and numbersapi.com, if the code calls them",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access for live data"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

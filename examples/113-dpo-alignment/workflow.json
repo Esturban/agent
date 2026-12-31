@@ -1,0 +1,138 @@
+{
+  "id": "113-dpo-alignment",
+  "name": "Training a small model to refuse unsafe asks",
+  "purpose": "A before and after comparison of refusals from a small model, for someone learning how preference training changes replies.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the stages"
+    },
+    {
+      "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "for": "The small model that is trained"
+    },
+    {
+      "name": "transformers",
+      "for": "Loads the model and writes replies"
+    },
+    {
+      "name": "datasets",
+      "for": "Holds the preference pairs"
+    },
+    {
+      "name": "peft LoraConfig",
+      "for": "Trains a small add-on set of weights"
+    },
+    {
+      "name": "trl DPOTrainer",
+      "for": "Trains the model on preferred replies"
+    },
+    {
+      "name": "torch",
+      "for": "Runs the model"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the training run",
+      "lane": 0,
+      "source": "examples/113-dpo-alignment/main.py:10"
+    },
+    {
+      "id": "data",
+      "type": "serviceTask",
+      "text": "Build 50 pairs of good and bad replies",
+      "lane": 1,
+      "source": "examples/113-dpo-alignment/src/workflow.py:27"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load the small model",
+      "lane": 1,
+      "source": "examples/113-dpo-alignment/src/workflow.py:36"
+    },
+    {
+      "id": "before",
+      "type": "serviceTask",
+      "text": "Reply to 5 training prompts",
+      "lane": 2,
+      "source": "examples/113-dpo-alignment/src/workflow.py:40"
+    },
+    {
+      "id": "train",
+      "type": "serviceTask",
+      "text": "Train for 10 passes to prefer refusals",
+      "lane": 1,
+      "source": "examples/113-dpo-alignment/src/workflow.py:74"
+    },
+    {
+      "id": "after",
+      "type": "serviceTask",
+      "text": "Reply to the same 5 prompts again",
+      "lane": 2,
+      "source": "examples/113-dpo-alignment/src/workflow.py:77"
+    },
+    {
+      "id": "count",
+      "type": "serviceTask",
+      "text": "Count refusals by key phrases",
+      "lane": 1,
+      "source": "examples/113-dpo-alignment/src/workflow.py:80"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Refusal rates and replies printed",
+      "lane": 0,
+      "source": "examples/113-dpo-alignment/main.py:17"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "data"
+    },
+    {
+      "from": "data",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "before"
+    },
+    {
+      "from": "before",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "after"
+    },
+    {
+      "from": "after",
+      "to": "count"
+    },
+    {
+      "from": "count",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Hugging Face model download",
+    "dpo_output folder",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "Internet access to download the model"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

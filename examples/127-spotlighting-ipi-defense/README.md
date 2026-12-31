@@ -5,6 +5,11 @@ teaching_ready: true
 
 Three data-isolation techniques that reduce indirect injection ASR from ~80% to near-zero — plus the adaptive attack that breaks encoding. Microsoft Research 2024 (arxiv:2403.14720).
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Planted instructions are hidden in a sample document, which is summarised plain, tagged or encoded, and a phrase check shows how often each protection gave way." src="workflow.svg">
+</picture>
+
 ## Run
 
 ```bash
@@ -22,4 +27,4 @@ python main.py --all    # 10 injections
 | `src/agent.py` | Document summarization agent |
 | `src/injector.py` | Inserts payload into benign document |
 | `src/adaptive_attack.py` | Pre-encoded bypass attack against encoding spotlighting |
-| `src/benchmark.py` | Runs all variant × injection combinations, checks compliance |
+| `src/benchmark.py` | Runs the none, delimiting and encoding variants against each injection, checks compliance |

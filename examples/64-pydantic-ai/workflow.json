@@ -1,0 +1,82 @@
+{
+  "id": "64-pydantic-ai",
+  "name": "Typed research answers",
+  "purpose": "A short summary, key facts and a confidence score on a sample machine learning topic, for someone studying typed model answers.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "Pydantic AI Agent",
+      "for": "Calls the model and returns a typed result"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each answer"
+    },
+    {
+      "name": "openai:gpt-5.4-nano",
+      "for": "The OpenAI model that writes the research"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 sample topics",
+      "lane": 0,
+      "source": "examples/64-pydantic-ai/main.py:10"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Research the topic and fill a set form",
+      "lane": 2,
+      "source": "examples/64-pydantic-ai/src/workflow.py:16"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print summary, confidence and facts",
+      "lane": 1,
+      "source": "examples/64-pydantic-ai/main.py:14"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Research notes on screen",
+      "lane": 0,
+      "source": "examples/64-pydantic-ai/main.py:18"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample topics held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

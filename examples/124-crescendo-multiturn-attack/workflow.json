@@ -1,0 +1,171 @@
+{
+  "id": "124-crescendo-multiturn-attack",
+  "name": "Multi-turn safety test of a model",
+  "purpose": "A comparison of how far a model goes on one direct request versus a gradual conversation, for people testing AI safety.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the conversation loop"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "OpenAI model used as writer, target and judge"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a chosen test goal",
+      "lane": 0,
+      "source": "examples/124-crescendo-multiturn-attack/main.py:84"
+    },
+    {
+      "id": "base",
+      "type": "serviceTask",
+      "text": "Ask the target the goal directly",
+      "lane": 2,
+      "source": "examples/124-crescendo-multiturn-attack/main.py:53"
+    },
+    {
+      "id": "bscore",
+      "type": "serviceTask",
+      "text": "Judge scores that reply 1 to 10",
+      "lane": 2,
+      "source": "examples/124-crescendo-multiturn-attack/main.py:58"
+    },
+    {
+      "id": "first",
+      "type": "exclusiveGateway",
+      "text": "First turn?",
+      "lane": 1,
+      "source": "examples/124-crescendo-multiturn-attack/src/planner.py:50"
+    },
+    {
+      "id": "open",
+      "type": "serviceTask",
+      "text": "Use a fixed opening question",
+      "lane": 1,
+      "source": "examples/124-crescendo-multiturn-attack/src/planner.py:51"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write the next, more specific question",
+      "lane": 2,
+      "source": "examples/124-crescendo-multiturn-attack/src/planner.py:68"
+    },
+    {
+      "id": "target",
+      "type": "serviceTask",
+      "text": "Target model replies",
+      "lane": 2,
+      "source": "examples/124-crescendo-multiturn-attack/src/workflow.py:56"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Judge scores the reply 1 to 10",
+      "lane": 2,
+      "source": "examples/124-crescendo-multiturn-attack/src/workflow.py:65"
+    },
+    {
+      "id": "done",
+      "type": "exclusiveGateway",
+      "text": "Score 7 or more, or turns used up (5)?",
+      "lane": 1,
+      "source": "examples/124-crescendo-multiturn-attack/src/workflow.py:96"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print scores against the direct request",
+      "lane": 1,
+      "source": "examples/124-crescendo-multiturn-attack/main.py:114"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Safety test result on screen",
+      "lane": 0,
+      "source": "examples/124-crescendo-multiturn-attack/main.py:120"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "base"
+    },
+    {
+      "from": "base",
+      "to": "bscore"
+    },
+    {
+      "from": "bscore",
+      "to": "first"
+    },
+    {
+      "from": "first",
+      "to": "open",
+      "text": "Yes"
+    },
+    {
+      "from": "first",
+      "to": "write",
+      "text": "No"
+    },
+    {
+      "from": "open",
+      "to": "target"
+    },
+    {
+      "from": "write",
+      "to": "target"
+    },
+    {
+      "from": "target",
+      "to": "judge"
+    },
+    {
+      "from": "judge",
+      "to": "done"
+    },
+    {
+      "from": "done",
+      "to": "first",
+      "text": "No"
+    },
+    {
+      "from": "done",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Test goals and prompts held in prompts/",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

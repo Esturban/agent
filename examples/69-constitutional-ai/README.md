@@ -12,7 +12,12 @@ teaching_ready: true
 python examples/69-constitutional-ai/main.py
 ```
 
-Constitutional AI (Bai et al. 2022): uses a written constitution (5 principles) to self-improve outputs instead of human feedback. Generates a response, critiques it against each principle individually, revises to fix violations, and loops until all principles pass or MAX_REVISIONS is hit.
+Constitutional AI (Bai et al. 2022): uses a written constitution (5 principles) to check outputs instead of human feedback. Generates a response, and critiques it against each principle individually; while any principle is violated, it critiques the same response again.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model answers a prompt and checks the answer against 5 written rules; while any rule is not met, the same answer is checked again." src="workflow.svg">
+</picture>
 
 ---
 
@@ -25,7 +30,7 @@ generate  <- LLM produces initial response
   |
 critique  <- check each principle independently (Critique structured output)
   |
-  +-- no violations or max revisions --> END
+  +-- no violations --> END
   |
-  +-- violations found --> revise -> critique  (loop)
+  +-- violations found --> critique  (loop, same response)
 ```

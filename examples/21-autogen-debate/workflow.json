@@ -1,0 +1,127 @@
+{
+  "id": "21-autogen-debate",
+  "name": "Two agents debate a claim",
+  "purpose": "A transcript of arguments for and against one claim, for the person who wants to see both sides.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "autogen",
+      "for": "Runs the back-and-forth between two agents"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start",
+      "lane": 0,
+      "source": "examples/21-autogen-debate/main.py:24"
+    },
+    {
+      "id": "topic",
+      "type": "serviceTask",
+      "text": "Take the first of 3 sample claims",
+      "lane": 1,
+      "source": "examples/21-autogen-debate/main.py:10"
+    },
+    {
+      "id": "open",
+      "type": "serviceTask",
+      "text": "Send a fixed opening line for the claim",
+      "lane": 1,
+      "source": "examples/21-autogen-debate/src/workflow.py:37"
+    },
+    {
+      "id": "con",
+      "type": "serviceTask",
+      "text": "Opponent argues against",
+      "lane": 2,
+      "source": "examples/21-autogen-debate/src/workflow.py:35"
+    },
+    {
+      "id": "done",
+      "type": "exclusiveGateway",
+      "text": "4 exchanges done?",
+      "lane": 1,
+      "source": "examples/21-autogen-debate/src/workflow.py:38"
+    },
+    {
+      "id": "pro",
+      "type": "serviceTask",
+      "text": "Proponent argues for",
+      "lane": 2,
+      "source": "examples/21-autogen-debate/src/workflow.py:35"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the whole exchange",
+      "lane": 1,
+      "source": "examples/21-autogen-debate/main.py:21"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Debate transcript on screen",
+      "lane": 0,
+      "source": "examples/21-autogen-debate/main.py:21"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "topic"
+    },
+    {
+      "from": "topic",
+      "to": "open"
+    },
+    {
+      "from": "open",
+      "to": "con"
+    },
+    {
+      "from": "con",
+      "to": "done"
+    },
+    {
+      "from": "done",
+      "to": "pro",
+      "text": "no"
+    },
+    {
+      "from": "pro",
+      "to": "con"
+    },
+    {
+      "from": "done",
+      "to": "show",
+      "text": "yes"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample claims in src/tools.py"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

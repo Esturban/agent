@@ -1,0 +1,149 @@
+{
+  "id": "95-memory-compaction",
+  "name": "Three-tier memory compaction",
+  "purpose": "A chat that keeps its memory small by summarising older lines, for someone building long-running assistants.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 12 sample messages",
+      "lane": 0,
+      "source": "examples/95-memory-compaction/main.py:20"
+    },
+    {
+      "id": "ctx",
+      "type": "serviceTask",
+      "text": "Put summaries and recent lines together",
+      "lane": 1,
+      "source": "examples/95-memory-compaction/src/workflow.py:19"
+    },
+    {
+      "id": "reply",
+      "type": "serviceTask",
+      "text": "Reply using that history",
+      "lane": 2,
+      "source": "examples/95-memory-compaction/src/workflow.py:24"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save both lines, age the older ones",
+      "lane": 1,
+      "source": "examples/95-memory-compaction/src/workflow.py:33"
+    },
+    {
+      "id": "full",
+      "type": "exclusiveGateway",
+      "text": "More than 6 recent lines?",
+      "lane": 1,
+      "source": "examples/95-memory-compaction/src/workflow.py:42"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Summarise all but the 3 top-scored lines",
+      "lane": 2,
+      "source": "examples/95-memory-compaction/src/workflow.py:51"
+    },
+    {
+      "id": "many",
+      "type": "exclusiveGateway",
+      "text": "More than 4 summaries?",
+      "lane": 1,
+      "source": "examples/95-memory-compaction/src/workflow.py:57"
+    },
+    {
+      "id": "cold",
+      "type": "serviceTask",
+      "text": "Move the oldest summary to the archive",
+      "lane": 1,
+      "source": "examples/95-memory-compaction/src/workflow.py:59"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Reply and memory sizes printed",
+      "lane": 0,
+      "source": "examples/95-memory-compaction/main.py:27"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ctx"
+    },
+    {
+      "from": "ctx",
+      "to": "reply"
+    },
+    {
+      "from": "reply",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "full"
+    },
+    {
+      "from": "full",
+      "to": "sum",
+      "text": "Yes"
+    },
+    {
+      "from": "full",
+      "to": "end",
+      "text": "No"
+    },
+    {
+      "from": "sum",
+      "to": "many"
+    },
+    {
+      "from": "many",
+      "to": "cold",
+      "text": "Yes"
+    },
+    {
+      "from": "many",
+      "to": "end",
+      "text": "No"
+    },
+    {
+      "from": "cold",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample messages held in the code",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

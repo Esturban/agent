@@ -1,0 +1,153 @@
+{
+  "id": "142-semantic-caching",
+  "name": "Reuse answers to similar questions",
+  "purpose": "An answer to each of 7 sample questions, reusing a stored one when the meaning is close, for developers cutting model calls.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "OpenAI API",
+      "for": "Serves both models"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns each question into numbers to compare"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The model that writes new answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 7 sample questions",
+      "lane": 0,
+      "source": "examples/142-semantic-caching/main.py:27"
+    },
+    {
+      "id": "emb",
+      "type": "serviceTask",
+      "text": "Turn the next question into numbers",
+      "lane": 2,
+      "source": "examples/142-semantic-caching/src/workflow.py:19"
+    },
+    {
+      "id": "hit",
+      "type": "exclusiveGateway",
+      "text": "Similarity to a stored one 0.70 or more?",
+      "lane": 1,
+      "source": "examples/142-semantic-caching/src/tools.py:31"
+    },
+    {
+      "id": "reuse",
+      "type": "serviceTask",
+      "text": "Reuse the stored answer",
+      "lane": 1,
+      "source": "examples/142-semantic-caching/src/workflow.py:22"
+    },
+    {
+      "id": "llm",
+      "type": "serviceTask",
+      "text": "Write a new answer",
+      "lane": 2,
+      "source": "examples/142-semantic-caching/src/workflow.py:24"
+    },
+    {
+      "id": "store",
+      "type": "serviceTask",
+      "text": "Store it for later questions",
+      "lane": 1,
+      "source": "examples/142-semantic-caching/src/workflow.py:25"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More questions left?",
+      "lane": 1,
+      "source": "examples/142-semantic-caching/src/workflow.py:18"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print answers and the reuse rate",
+      "lane": 1,
+      "source": "examples/142-semantic-caching/main.py:35"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers and hit counts on screen",
+      "lane": 0,
+      "source": "examples/142-semantic-caching/main.py:40"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "emb"
+    },
+    {
+      "from": "emb",
+      "to": "hit"
+    },
+    {
+      "from": "hit",
+      "to": "reuse",
+      "text": "Yes"
+    },
+    {
+      "from": "hit",
+      "to": "llm",
+      "text": "No"
+    },
+    {
+      "from": "llm",
+      "to": "store"
+    },
+    {
+      "from": "reuse",
+      "to": "more"
+    },
+    {
+      "from": "store",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "emb",
+      "text": "Yes, 7 in all"
+    },
+    {
+      "from": "more",
+      "to": "out",
+      "text": "No"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

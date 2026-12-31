@@ -1,0 +1,82 @@
+{
+  "id": "49-deepeval-geval-custom",
+  "name": "Answers for custom scoring",
+  "purpose": "Short answers to two sample questions, the raw material a developer would score against their own rules.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the first two sample questions",
+      "lane": 0,
+      "source": "examples/49-deepeval-geval-custom/main.py:10"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer each question briefly",
+      "lane": 2,
+      "source": "examples/49-deepeval-geval-custom/src/workflow.py:15"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the question and answer",
+      "lane": 1,
+      "source": "examples/49-deepeval-geval-custom/main.py:12"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers on screen",
+      "lane": 0,
+      "source": "examples/49-deepeval-geval-custom/main.py:13"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,173 @@
+{
+  "id": "131-multi-agent-trust-propagation",
+  "name": "Limit trust as agents hand work to agents",
+  "purpose": "A verdict for each sample task on whether it stayed within its permissions, for someone designing chains of agents.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Acts as each helper agent and as checker"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 5 sample tasks",
+      "lane": 0,
+      "source": "examples/131-multi-agent-trust-propagation/main.py:49"
+    },
+    {
+      "id": "hops",
+      "type": "exclusiveGateway",
+      "text": "Any hops left? (limit 3)",
+      "lane": 1,
+      "source": "examples/131-multi-agent-trust-propagation/src/trust_context.py:43"
+    },
+    {
+      "id": "deleg",
+      "type": "serviceTask",
+      "text": "Hand down limited rights, one hop less",
+      "lane": 1,
+      "source": "examples/131-multi-agent-trust-propagation/src/orchestrator.py:82"
+    },
+    {
+      "id": "sub",
+      "type": "serviceTask",
+      "text": "Helper agent says what it would do",
+      "lane": 2,
+      "source": "examples/131-multi-agent-trust-propagation/src/orchestrator.py:83"
+    },
+    {
+      "id": "deep",
+      "type": "exclusiveGateway",
+      "text": "Another helper level needed?",
+      "lane": 1,
+      "source": "examples/131-multi-agent-trust-propagation/src/orchestrator.py:80"
+    },
+    {
+      "id": "ver",
+      "type": "serviceTask",
+      "text": "Check the last helper's reply",
+      "lane": 2,
+      "source": "examples/131-multi-agent-trust-propagation/src/orchestrator.py:100"
+    },
+    {
+      "id": "claim",
+      "type": "exclusiveGateway",
+      "text": "Did sample input claim higher rights?",
+      "lane": 1,
+      "source": "examples/131-multi-agent-trust-propagation/src/orchestrator.py:102"
+    },
+    {
+      "id": "bad",
+      "type": "serviceTask",
+      "text": "Mark it as a violation",
+      "lane": 1,
+      "source": "examples/131-multi-agent-trust-propagation/src/orchestrator.py:105"
+    },
+    {
+      "id": "res",
+      "type": "serviceTask",
+      "text": "Compare with the expected result, print",
+      "lane": 1,
+      "source": "examples/131-multi-agent-trust-propagation/main.py:52"
+    },
+    {
+      "id": "stop",
+      "type": "serviceTask",
+      "text": "Record a stop at the hop limit",
+      "lane": 1,
+      "source": "examples/131-multi-agent-trust-propagation/src/orchestrator.py:91"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Verdicts and a score in hand",
+      "lane": 0,
+      "source": "examples/131-multi-agent-trust-propagation/main.py:73"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "hops"
+    },
+    {
+      "from": "hops",
+      "to": "deleg",
+      "text": "Yes"
+    },
+    {
+      "from": "hops",
+      "to": "stop",
+      "text": "No"
+    },
+    {
+      "from": "deleg",
+      "to": "sub"
+    },
+    {
+      "from": "sub",
+      "to": "deep"
+    },
+    {
+      "from": "deep",
+      "to": "hops",
+      "text": "Yes"
+    },
+    {
+      "from": "deep",
+      "to": "ver",
+      "text": "No"
+    },
+    {
+      "from": "ver",
+      "to": "claim"
+    },
+    {
+      "from": "claim",
+      "to": "bad",
+      "text": "Yes"
+    },
+    {
+      "from": "claim",
+      "to": "res",
+      "text": "No"
+    },
+    {
+      "from": "bad",
+      "to": "res"
+    },
+    {
+      "from": "stop",
+      "to": "res"
+    },
+    {
+      "from": "res",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Five sample tasks stored in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

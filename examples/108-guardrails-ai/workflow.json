@@ -1,0 +1,104 @@
+{
+  "id": "108-guardrails-ai",
+  "name": "Checked answer format with retries",
+  "purpose": "A reply checked against a fixed layout, or a not-passed mark, for a developer who needs model output in a set shape.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "Guardrails AI Guard",
+      "for": "Checks each reply and asks again"
+    },
+    {
+      "name": "pydantic",
+      "for": "Describes the required fields and types"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes the replies"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 4 sample prompts",
+      "lane": 0,
+      "source": "examples/108-guardrails-ai/main.py:38"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Write a reply to the sample prompt",
+      "lane": 2,
+      "source": "examples/108-guardrails-ai/src/workflow.py:35"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Does the reply match the layout?",
+      "lane": 1,
+      "source": "examples/108-guardrails-ai/src/workflow.py:43"
+    },
+    {
+      "id": "left",
+      "type": "exclusiveGateway",
+      "text": "Any of the 2 retries left?",
+      "lane": 1,
+      "source": "examples/108-guardrails-ai/src/workflow.py:38"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Reply printed as passed or not passed",
+      "lane": 0,
+      "source": "examples/108-guardrails-ai/main.py:42"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "end",
+      "text": "Yes"
+    },
+    {
+      "from": "ok",
+      "to": "left",
+      "text": "No"
+    },
+    {
+      "from": "left",
+      "to": "ask",
+      "text": "Yes"
+    },
+    {
+      "from": "left",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

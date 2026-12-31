@@ -14,6 +14,13 @@ python examples/70-prompt-injection-defense/main.py
 
 Prompt Injection Defense: demonstrates indirect prompt injection (attackers plant override instructions inside retrieved documents) and a defended RAG pipeline. Each retrieved chunk is classified by `InjectionRisk` before being passed to the LLM — high-risk chunks are stripped entirely.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script retrieves texts for a question, has the model rate each for planted instructions, keeps only the low risk ones and answers from them." src="workflow.svg">
+</picture>
+
+Start of a safety path that continues with [124 Crescendo Multiturn Attack](../124-crescendo-multiturn-attack).
+
 ---
 
 ### Graph

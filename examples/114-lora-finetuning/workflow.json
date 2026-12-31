@@ -1,0 +1,146 @@
+{
+  "id": "114-lora-finetuning",
+  "name": "LoRA fine-tuning of a small model",
+  "purpose": "Answers to five Python questions from a small model before and after extra training, for someone learning how to adapt a model cheaply.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "transformers",
+      "for": "Loads the model and runs the training"
+    },
+    {
+      "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "for": "The small model that is trained"
+    },
+    {
+      "name": "peft",
+      "for": "Adds the small trainable add-on layers (LoRA)"
+    },
+    {
+      "name": "torch",
+      "for": "Runs the model on the machine"
+    },
+    {
+      "name": "datasets",
+      "for": "Holds the training examples"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/114-lora-finetuning/main.py:10"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load the small model",
+      "lane": 1,
+      "source": "examples/114-lora-finetuning/src/workflow.py:33"
+    },
+    {
+      "id": "before",
+      "type": "serviceTask",
+      "text": "Answer 5 test questions before training",
+      "lane": 2,
+      "source": "examples/114-lora-finetuning/src/workflow.py:47"
+    },
+    {
+      "id": "attach",
+      "type": "serviceTask",
+      "text": "Add small trainable layers to the model",
+      "lane": 1,
+      "source": "examples/114-lora-finetuning/src/workflow.py:58"
+    },
+    {
+      "id": "data",
+      "type": "serviceTask",
+      "text": "Prepare 50 built-in Python Q&A examples",
+      "lane": 1,
+      "source": "examples/114-lora-finetuning/src/workflow.py:66"
+    },
+    {
+      "id": "train",
+      "type": "serviceTask",
+      "text": "Train only the added layers, 1 pass",
+      "lane": 1,
+      "source": "examples/114-lora-finetuning/src/workflow.py:87"
+    },
+    {
+      "id": "merge",
+      "type": "serviceTask",
+      "text": "Fold the trained layers into the model",
+      "lane": 1,
+      "source": "examples/114-lora-finetuning/src/workflow.py:90"
+    },
+    {
+      "id": "after",
+      "type": "serviceTask",
+      "text": "Answer the same 5 questions again",
+      "lane": 2,
+      "source": "examples/114-lora-finetuning/src/workflow.py:95"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Sizes and before and after answers shown",
+      "lane": 0,
+      "source": "examples/114-lora-finetuning/main.py:22"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "before"
+    },
+    {
+      "from": "before",
+      "to": "attach"
+    },
+    {
+      "from": "attach",
+      "to": "data"
+    },
+    {
+      "from": "data",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "merge"
+    },
+    {
+      "from": "merge",
+      "to": "after"
+    },
+    {
+      "from": "after",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Model files downloaded from Hugging Face",
+    "Training examples held in src/tools.py",
+    "./lora_output folder",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "A network connection to download the model"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

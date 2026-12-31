@@ -1,0 +1,142 @@
+{
+  "id": "134-deerflow-embedded-client",
+  "name": "Drive an agent service from plain Python",
+  "purpose": "Streamed and complete answers about an uploaded file, for a developer learning to call a running DeerFlow service.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "DeerFlow",
+      "for": "Separate service that runs the agent"
+    },
+    {
+      "name": "httpx",
+      "for": "Sends the uploads and reads the stream"
+    },
+    {
+      "name": "python-dotenv",
+      "for": "Loads the service address"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "DeerFlow service"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the service already running",
+      "lane": 0,
+      "source": "examples/134-deerflow-embedded-client/main.py:25"
+    },
+    {
+      "id": "up",
+      "type": "serviceTask",
+      "text": "Upload the sample notes",
+      "lane": 1,
+      "source": "examples/134-deerflow-embedded-client/main.py:32"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Upload worked?",
+      "lane": 1,
+      "source": "examples/134-deerflow-embedded-client/main.py:34"
+    },
+    {
+      "id": "no",
+      "type": "endEvent",
+      "text": "Run stops with a hint to start the service",
+      "lane": 0,
+      "source": "examples/134-deerflow-embedded-client/main.py:35"
+    },
+    {
+      "id": "plan",
+      "type": "serviceTask",
+      "text": "Plan and answer the first question",
+      "lane": 2,
+      "source": "examples/134-deerflow-embedded-client/src/workflow.py:38"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print each event as it arrives",
+      "lane": 1,
+      "source": "examples/134-deerflow-embedded-client/main.py:41"
+    },
+    {
+      "id": "chat",
+      "type": "serviceTask",
+      "text": "Answer the second question",
+      "lane": 2,
+      "source": "examples/134-deerflow-embedded-client/src/workflow.py:60"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Print the answer and event counts",
+      "lane": 1,
+      "source": "examples/134-deerflow-embedded-client/main.py:47"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Two answers in hand",
+      "lane": 0,
+      "source": "examples/134-deerflow-embedded-client/main.py:50"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "up"
+    },
+    {
+      "from": "up",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "ok",
+      "to": "plan",
+      "text": "Yes"
+    },
+    {
+      "from": "plan",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "chat"
+    },
+    {
+      "from": "chat",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "DeerFlow HTTP API",
+    "Sample notes and questions in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "A running DeerFlow service",
+    "A model key set in that service"
+  ],
+  "needed_by": [
+    "135-deerflow-research-skill extends its runtime setup"
+  ],
+  "read": "code"
+}

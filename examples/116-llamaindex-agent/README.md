@@ -19,6 +19,11 @@ LlamaIndex's ReActAgent wraps tool-use and the ReAct reasoning loop behind a sin
 exposes each as a `QueryEngineTool`, then runs multi-hop questions that require routing
 across tools — demonstrating what LlamaIndex hides vs. what LangGraph makes explicit.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Nine short notes are indexed in three topic sets; for each of three questions a model decides which set to consult, then writes the answer that is printed." src="workflow.svg">
+</picture>
+
 ---
 
 ### Architecture

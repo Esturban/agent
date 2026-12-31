@@ -1,0 +1,194 @@
+{
+  "id": "12-basic-rag-notebook",
+  "name": "Learn to answer from your own documents",
+  "purpose": "A worked notebook showing a learner how a model answers questions from stored documents, with printed answers, sources and comparisons.",
+  "stack": [
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that answers"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into searchable numbers"
+    },
+    {
+      "name": "chromadb",
+      "for": "Vector store used directly"
+    },
+    {
+      "name": "Chroma",
+      "for": "LangChain wrapper around the store"
+    },
+    {
+      "name": "RecursiveCharacterTextSplitter",
+      "for": "Cuts documents into pieces"
+    },
+    {
+      "name": "TextLoader",
+      "for": "Reads a text file"
+    },
+    {
+      "name": "WebBaseLoader",
+      "for": "Reads a web page"
+    },
+    {
+      "name": "PyPDFLoader",
+      "for": "Reads a PDF"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Open the notebook and run the cells",
+      "lane": 0,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:141"
+    },
+    {
+      "id": "compare",
+      "type": "serviceTask",
+      "text": "Ask with and without a given fact",
+      "lane": 2,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:151"
+    },
+    {
+      "id": "split",
+      "type": "serviceTask",
+      "text": "Cut sample text into pieces, compare",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:219"
+    },
+    {
+      "id": "embed",
+      "type": "serviceTask",
+      "text": "Compare sentences by meaning",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:344"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Store Python notes on disk and reload",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:630"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index six made-up company notes",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:765"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find 3 closest pieces for each question",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:864"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer 6 questions from those pieces",
+      "lane": 2,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:865"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load a text file and web page; PDF if any",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:999"
+    },
+    {
+      "id": "tune",
+      "type": "serviceTask",
+      "text": "Vary piece count and piece size",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:1160"
+    },
+    {
+      "id": "extra",
+      "type": "serviceTask",
+      "text": "Try varied and cut-off searches",
+      "lane": 1,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:1269"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers and comparisons in the notebook",
+      "lane": 0,
+      "source": "examples/12-basic-rag-notebook/rag_workbook.ipynb:1462"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "compare"
+    },
+    {
+      "from": "compare",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "embed"
+    },
+    {
+      "from": "embed",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "answer"
+    },
+    {
+      "from": "answer",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "tune"
+    },
+    {
+      "from": "tune",
+      "to": "extra"
+    },
+    {
+      "from": "extra",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Made-up sample documents in the notebook",
+    "A Wikipedia page",
+    "Index folders written to disk"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Jupyter or Google Colab"
+  ],
+  "needed_by": [
+    "22-hybrid-search-rag says to run this one first"
+  ],
+  "read": "code"
+}

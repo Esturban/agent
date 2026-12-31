@@ -1,0 +1,98 @@
+{
+  "id": "109-pii-redaction-pipeline",
+  "name": "Personal data redaction around a model",
+  "purpose": "A summary of a document with detected personal details masked, for a team that must keep them out of model input and output.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "presidio_analyzer",
+      "for": "Finds personal details in text"
+    },
+    {
+      "name": "presidio_anonymizer",
+      "for": "Masks what was found"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes the summary"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 2 sample documents",
+      "lane": 0,
+      "source": "examples/109-pii-redaction-pipeline/main.py:47"
+    },
+    {
+      "id": "pre",
+      "type": "serviceTask",
+      "text": "Find and mask personal details",
+      "lane": 1,
+      "source": "examples/109-pii-redaction-pipeline/src/workflow.py:27"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Summarise the masked document",
+      "lane": 2,
+      "source": "examples/109-pii-redaction-pipeline/src/workflow.py:34"
+    },
+    {
+      "id": "post",
+      "type": "serviceTask",
+      "text": "Mask any details left in the reply",
+      "lane": 1,
+      "source": "examples/109-pii-redaction-pipeline/src/workflow.py:37"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Found types and masked reply printed",
+      "lane": 0,
+      "source": "examples/109-pii-redaction-pipeline/main.py:57"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pre"
+    },
+    {
+      "from": "pre",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "post"
+    },
+    {
+      "from": "post",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample documents held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "The en_core_web_lg language model for spaCy"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

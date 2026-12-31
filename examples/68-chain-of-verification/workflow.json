@@ -1,0 +1,167 @@
+{
+  "id": "68-chain-of-verification",
+  "name": "Answer, then check each claim",
+  "purpose": "An answer to a factual question, with its claims checked against a Wikipedia summary, for someone studying fact checking.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that writes and checks the answer"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of claims and verdicts"
+    },
+    {
+      "name": "Wikipedia API",
+      "for": "Supplies the reference text"
+    },
+    {
+      "name": "requests",
+      "for": "Calls Wikipedia"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Wikipedia"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 2 sample questions",
+      "lane": 0,
+      "source": "examples/68-chain-of-verification/main.py:11"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Write a first answer",
+      "lane": 2,
+      "source": "examples/68-chain-of-verification/src/workflow.py:24"
+    },
+    {
+      "id": "claims",
+      "type": "serviceTask",
+      "text": "List the factual claims in it",
+      "lane": 2,
+      "source": "examples/68-chain-of-verification/src/workflow.py:29"
+    },
+    {
+      "id": "topic",
+      "type": "serviceTask",
+      "text": "Take a search topic from the question",
+      "lane": 1,
+      "source": "examples/68-chain-of-verification/src/workflow.py:35"
+    },
+    {
+      "id": "wiki",
+      "type": "serviceTask",
+      "text": "Fetch a summary on that topic",
+      "lane": 3,
+      "source": "examples/68-chain-of-verification/src/workflow.py:44"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Check each claim against it, one by one",
+      "lane": 2,
+      "source": "examples/68-chain-of-verification/src/workflow.py:48"
+    },
+    {
+      "id": "any",
+      "type": "exclusiveGateway",
+      "text": "Any claim marked wrong?",
+      "lane": 1,
+      "source": "examples/68-chain-of-verification/src/workflow.py:57"
+    },
+    {
+      "id": "fix",
+      "type": "serviceTask",
+      "text": "Rewrite the answer with the corrections",
+      "lane": 2,
+      "source": "examples/68-chain-of-verification/src/workflow.py:63"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Keep the first answer",
+      "lane": 1,
+      "source": "examples/68-chain-of-verification/src/workflow.py:58"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer and claim results on screen",
+      "lane": 0,
+      "source": "examples/68-chain-of-verification/main.py:17"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "claims"
+    },
+    {
+      "from": "claims",
+      "to": "topic"
+    },
+    {
+      "from": "topic",
+      "to": "wiki"
+    },
+    {
+      "from": "wiki",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "any"
+    },
+    {
+      "from": "any",
+      "to": "fix",
+      "text": "Yes"
+    },
+    {
+      "from": "any",
+      "to": "keep",
+      "text": "No"
+    },
+    {
+      "from": "fix",
+      "to": "end"
+    },
+    {
+      "from": "keep",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Wikipedia API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

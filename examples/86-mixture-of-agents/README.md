@@ -13,6 +13,13 @@ python examples/86-mixture-of-agents/main.py
 
 Mixture of Agents (Wang et al. 2024) — fan out a question to 3 parallel proposers via `Send()`, each answering from a different persona. An aggregator LLM synthesises all proposals into one final answer. `Annotated[list[str], operator.add]` lets parallel branches merge results without overwriting.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each question is answered at once by a practitioner, a researcher and a teacher persona, and a model then combines the three replies into one." src="workflow.svg">
+</picture>
+
+[89 Self Consistency](../89-self-consistency) uses the same parallel fan-out.
+
 ---
 
 ### Flow

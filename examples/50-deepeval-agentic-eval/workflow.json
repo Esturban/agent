@@ -1,0 +1,125 @@
+{
+  "id": "50-deepeval-agentic-eval",
+  "name": "Tool use check",
+  "purpose": "A pass or fail for each sample task, showing whether the model used the expected tools, for a developer testing an agent.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "create_react_agent",
+      "for": "Lets the model call tools in a loop"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "langchain_core",
+      "for": "Turns functions into tools"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample task",
+      "lane": 0,
+      "source": "examples/50-deepeval-agentic-eval/main.py:11"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Choose a tool or give the answer",
+      "lane": 2,
+      "source": "examples/50-deepeval-agentic-eval/src/workflow.py:10"
+    },
+    {
+      "id": "want",
+      "type": "exclusiveGateway",
+      "text": "Did the model ask for a tool?",
+      "lane": 1,
+      "source": "examples/50-deepeval-agentic-eval/src/workflow.py:10"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run the tool (search uses canned data)",
+      "lane": 1,
+      "source": "examples/50-deepeval-agentic-eval/src/tools.py:57"
+    },
+    {
+      "id": "col",
+      "type": "serviceTask",
+      "text": "List the tools that were called",
+      "lane": 1,
+      "source": "examples/50-deepeval-agentic-eval/src/workflow.py:22"
+    },
+    {
+      "id": "cmp",
+      "type": "serviceTask",
+      "text": "Compare with the expected tools",
+      "lane": 1,
+      "source": "examples/50-deepeval-agentic-eval/main.py:16"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Pass or fail for the task on screen",
+      "lane": 0,
+      "source": "examples/50-deepeval-agentic-eval/main.py:17"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "think"
+    },
+    {
+      "from": "think",
+      "to": "want"
+    },
+    {
+      "from": "want",
+      "to": "run",
+      "text": "Yes"
+    },
+    {
+      "from": "run",
+      "to": "think"
+    },
+    {
+      "from": "want",
+      "to": "col",
+      "text": "No"
+    },
+    {
+      "from": "col",
+      "to": "cmp"
+    },
+    {
+      "from": "cmp",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample tasks and facts in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

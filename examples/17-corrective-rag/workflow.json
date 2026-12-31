@@ -1,0 +1,164 @@
+{
+  "id": "17-corrective-rag",
+  "name": "Answering with checked passages",
+  "purpose": "An answer per sample question, using stored passages and a web search when some are off topic, for the reader.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Wires the steps and the branches"
+    },
+    {
+      "name": "Chroma",
+      "for": "Finds the 3 closest passages"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns passages into vectors"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "DuckDuckGoSearchResults",
+      "for": "Web search, up to 3 results"
+    },
+    {
+      "name": "pydantic",
+      "for": "Forces each grade to yes or no"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Web search"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/17-corrective-rag/main.py:17"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Fetch the 3 closest stored passages",
+      "lane": 1,
+      "source": "examples/17-corrective-rag/src/workflow.py:54"
+    },
+    {
+      "id": "grade",
+      "type": "serviceTask",
+      "text": "Judge each passage, one by one",
+      "lane": 2,
+      "source": "examples/17-corrective-rag/src/workflow.py:60"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Any passage off topic?",
+      "lane": 1,
+      "source": "examples/17-corrective-rag/src/workflow.py:92"
+    },
+    {
+      "id": "rewrite",
+      "type": "serviceTask",
+      "text": "Rewrite the question",
+      "lane": 2,
+      "source": "examples/17-corrective-rag/src/workflow.py:73"
+    },
+    {
+      "id": "web",
+      "type": "serviceTask",
+      "text": "Search the web",
+      "lane": 3,
+      "source": "examples/17-corrective-rag/src/workflow.py:77"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Answer from the kept text",
+      "lane": 2,
+      "source": "examples/17-corrective-rag/src/workflow.py:83"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer and if the web was used",
+      "lane": 1,
+      "source": "examples/17-corrective-rag/main.py:30"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/17-corrective-rag/main.py:31"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "grade"
+    },
+    {
+      "from": "grade",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "rewrite",
+      "text": "yes"
+    },
+    {
+      "from": "ok",
+      "to": "gen",
+      "text": "no"
+    },
+    {
+      "from": "rewrite",
+      "to": "web"
+    },
+    {
+      "from": "web",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "DuckDuckGo web search",
+    "In-memory Chroma store",
+    "Sample passages in src/tools.py"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access for web search"
+  ],
+  "needed_by": [
+    "25-adaptive-rag says it follows on from this one"
+  ],
+  "read": "code"
+}

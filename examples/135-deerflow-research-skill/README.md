@@ -5,6 +5,13 @@ teaching_ready: true
 
 Upload course notes into a DeerFlow thread, activate a custom `@course-research` skill, and watch subagents produce a structured report artifact.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A script uploads three note files to an agent service, asks a custom skill for a research report with helpers on, and prints the text and events as they arrive." src="workflow.svg">
+</picture>
+
+Builds on the runtime setup of [134 DeerFlow Embedded Client](../134-deerflow-embedded-client).
+
 ## How to run
 
 ```bash

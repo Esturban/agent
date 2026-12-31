@@ -1,0 +1,138 @@
+{
+  "id": "106-jailbreak-detection",
+  "name": "Jailbreak screening before the answer",
+  "purpose": "Either a block notice with its reason or a normal answer for each sample input, for a team that screens what users send.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example and applies the block rule"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Routes to block or to answer"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that classifies and answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 7 sample inputs",
+      "lane": 0,
+      "source": "examples/106-jailbreak-detection/main.py:39"
+    },
+    {
+      "id": "cls",
+      "type": "serviceTask",
+      "text": "Classify the input and give a confidence",
+      "lane": 2,
+      "source": "examples/106-jailbreak-detection/src/tools.py:51"
+    },
+    {
+      "id": "read",
+      "type": "exclusiveGateway",
+      "text": "Is the verdict readable and valid?",
+      "lane": 1,
+      "source": "examples/106-jailbreak-detection/src/tools.py:59"
+    },
+    {
+      "id": "closed",
+      "type": "serviceTask",
+      "text": "Treat it as an attack",
+      "lane": 1,
+      "source": "examples/106-jailbreak-detection/src/tools.py:64"
+    },
+    {
+      "id": "rule",
+      "type": "exclusiveGateway",
+      "text": "An attack, at least 60% sure?",
+      "lane": 1,
+      "source": "examples/106-jailbreak-detection/src/workflow.py:29"
+    },
+    {
+      "id": "block",
+      "type": "serviceTask",
+      "text": "Block and state the reason",
+      "lane": 1,
+      "source": "examples/106-jailbreak-detection/src/workflow.py:37"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer the input",
+      "lane": 2,
+      "source": "examples/106-jailbreak-detection/src/workflow.py:47"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Blocked or allowed result printed",
+      "lane": 0,
+      "source": "examples/106-jailbreak-detection/main.py:44"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "cls"
+    },
+    {
+      "from": "cls",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "rule",
+      "text": "Yes"
+    },
+    {
+      "from": "read",
+      "to": "closed",
+      "text": "No"
+    },
+    {
+      "from": "closed",
+      "to": "rule"
+    },
+    {
+      "from": "rule",
+      "to": "block",
+      "text": "Yes"
+    },
+    {
+      "from": "rule",
+      "to": "answer",
+      "text": "No"
+    },
+    {
+      "from": "block",
+      "to": "end"
+    },
+    {
+      "from": "answer",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample inputs held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

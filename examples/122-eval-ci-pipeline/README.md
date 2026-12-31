@@ -5,6 +5,11 @@ teaching_ready: true
 
 Wire LLM evaluation metrics as pytest tests that automatically fail the CI build when answer quality regresses.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model answers ten questions from given text, a fixed bad reply answers the same ten, and both are scored by shared words and marked PASS or FAIL." src="workflow.svg">
+</picture>
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent/blob/master/examples/122-eval-ci-pipeline/eval_ci_pipeline_workbook.ipynb)
 
 ## What it does
@@ -19,9 +24,9 @@ Wire LLM evaluation metrics as pytest tests that automatically fail the CI build
 ```bash
 python examples/122-eval-ci-pipeline/main.py
 
-# With DeepEval (requires DEEPEVAL_API_KEY)
-pip install deepeval
-pytest tests/test_pipeline_eval.py
+# As a pytest check (requires OPENAI_API_KEY)
+pip install pytest
+pytest examples/122-eval-ci-pipeline/test_eval_ci_pipeline.py
 ```
 
 ## Key insight

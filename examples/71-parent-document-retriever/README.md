@@ -12,7 +12,12 @@ teaching_ready: true
 python examples/71-parent-document-retriever/main.py
 ```
 
-Parent Document Retriever: solves the precision vs context tradeoff in RAG. Small child chunks (100 chars) are indexed for precise similarity search. When a child is retrieved, its full parent document (600 chars) is returned for generation. Output shows child count vs parent doc size — proving small-to-large retrieval gives richer context without sacrificing precision.
+Parent Document Retriever: solves the precision vs context tradeoff in RAG. Small child chunks (100 chars) are indexed for precise similarity search. When a child is retrieved, its parent chunk (up to 600 chars) is returned for generation. Output shows child count vs parent doc size — proving small-to-large retrieval gives richer context without sacrificing precision.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script searches small text pieces, hands the larger parts they came from to the model to answer, and prints the sizes of both." src="workflow.svg">
+</picture>
 
 ---
 
@@ -22,7 +27,7 @@ Parent Document Retriever: solves the precision vs context tradeoff in RAG. Smal
 START
   |
 retrieve_parent  <- child similarity_search finds small chunks,
-                    ParentDocumentRetriever maps them to full parent docs
+                    ParentDocumentRetriever maps them to parent chunks
   |
 generate         <- ChatOpenAI answers using parent doc context
   |

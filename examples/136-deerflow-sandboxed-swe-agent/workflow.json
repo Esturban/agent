@@ -1,0 +1,164 @@
+{
+  "id": "136-deerflow-sandboxed-swe-agent",
+  "name": "Let an agent fix a small piece of code",
+  "purpose": "A reply to a code fix request and a pass or check message, for a developer learning to run coding tasks in a DeerFlow service.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "DeerFlow",
+      "for": "Service that runs the coding agent"
+    },
+    {
+      "name": "httpx",
+      "for": "Sends the uploads and reads the stream"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "DeerFlow service"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the service already running",
+      "lane": 0,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:26"
+    },
+    {
+      "id": "up",
+      "type": "serviceTask",
+      "text": "Upload a sample file and its test",
+      "lane": 1,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:34"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Uploads worked?",
+      "lane": 1,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:37"
+    },
+    {
+      "id": "no",
+      "type": "endEvent",
+      "text": "Run stops with a hint to start the service",
+      "lane": 0,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:38"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Ask for add to be corrected",
+      "lane": 1,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:45"
+    },
+    {
+      "id": "fix",
+      "type": "serviceTask",
+      "text": "Work on the code and reply",
+      "lane": 2,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/src/workflow.py:34"
+    },
+    {
+      "id": "chk",
+      "type": "exclusiveGateway",
+      "text": "Does the reply contain return a + b?",
+      "lane": 1,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:53"
+    },
+    {
+      "id": "pass",
+      "type": "serviceTask",
+      "text": "Print pass",
+      "lane": 1,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:54"
+    },
+    {
+      "id": "look",
+      "type": "serviceTask",
+      "text": "Print a note to check the output",
+      "lane": 1,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:54"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Print event counts",
+      "lane": 1,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:60"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Reply and verdict on screen",
+      "lane": 0,
+      "source": "examples/136-deerflow-sandboxed-swe-agent/main.py:60"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "up"
+    },
+    {
+      "from": "up",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "ok",
+      "to": "ask",
+      "text": "Yes"
+    },
+    {
+      "from": "ask",
+      "to": "fix"
+    },
+    {
+      "from": "fix",
+      "to": "chk"
+    },
+    {
+      "from": "chk",
+      "to": "pass",
+      "text": "Yes"
+    },
+    {
+      "from": "chk",
+      "to": "look",
+      "text": "No"
+    },
+    {
+      "from": "pass",
+      "to": "sum"
+    },
+    {
+      "from": "look",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "DeerFlow HTTP API",
+    "Sample calculator code and test in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "A running DeerFlow service with a sandbox set up",
+    "A model key set in that service"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

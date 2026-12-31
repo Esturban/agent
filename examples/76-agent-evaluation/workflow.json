@@ -1,0 +1,151 @@
+{
+  "id": "76-agent-evaluation",
+  "name": "Agent answer evaluation",
+  "purpose": "A pass or fail mark and score for each of five test questions, plus a summary, for someone checking a model's answers.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers to compare meaning"
+    },
+    {
+      "name": "NumPy",
+      "for": "Computes how close two texts are in meaning"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with five questions and known answers",
+      "lane": 0,
+      "source": "examples/76-agent-evaluation/main.py:14"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Answer the question in one sentence",
+      "lane": 2,
+      "source": "examples/76-agent-evaluation/src/tools.py:18"
+    },
+    {
+      "id": "exact",
+      "type": "serviceTask",
+      "text": "Look for the expected text in the answer",
+      "lane": 1,
+      "source": "examples/76-agent-evaluation/src/tools.py:23"
+    },
+    {
+      "id": "sim",
+      "type": "serviceTask",
+      "text": "Compare meaning; 0.80 or more matches",
+      "lane": 1,
+      "source": "examples/76-agent-evaluation/src/tools.py:27"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Score 1.0 on a match, else the closeness",
+      "lane": 1,
+      "source": "examples/76-agent-evaluation/src/tools.py:34"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print pass or fail and the score",
+      "lane": 1,
+      "source": "examples/76-agent-evaluation/main.py:19"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More questions left?",
+      "lane": 1,
+      "source": "examples/76-agent-evaluation/main.py:14"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Print average score and pass rate",
+      "lane": 1,
+      "source": "examples/76-agent-evaluation/main.py:26"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Scores and summary on screen",
+      "lane": 0,
+      "source": "examples/76-agent-evaluation/main.py:26"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "exact"
+    },
+    {
+      "from": "exact",
+      "to": "sim"
+    },
+    {
+      "from": "sim",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "ask",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "sum",
+      "text": "No"
+    },
+    {
+      "from": "sum",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Question and answer pairs held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

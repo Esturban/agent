@@ -1,0 +1,113 @@
+{
+  "id": "18-self-reflecting-agent",
+  "name": "Draft, critique and rewrite",
+  "purpose": "A revised answer to each sample question after the model has criticised its own drafts, for the reader.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Wires the steps and the branches"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the rating to low, medium or high"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 sample questions",
+      "lane": 0,
+      "source": "examples/18-self-reflecting-agent/main.py:12"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Write or rewrite the answer",
+      "lane": 2,
+      "source": "examples/18-self-reflecting-agent/src/workflow.py:71"
+    },
+    {
+      "id": "crit",
+      "type": "serviceTask",
+      "text": "Criticise it and rate confidence",
+      "lane": 2,
+      "source": "examples/18-self-reflecting-agent/src/workflow.py:75"
+    },
+    {
+      "id": "done",
+      "type": "exclusiveGateway",
+      "text": "Rated high, or 3 drafts written?",
+      "lane": 1,
+      "source": "examples/18-self-reflecting-agent/src/workflow.py:84"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer and the draft count",
+      "lane": 1,
+      "source": "examples/18-self-reflecting-agent/main.py:24"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Final answer on screen",
+      "lane": 0,
+      "source": "examples/18-self-reflecting-agent/main.py:25"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "crit"
+    },
+    {
+      "from": "crit",
+      "to": "done"
+    },
+    {
+      "from": "done",
+      "to": "draft",
+      "text": "no"
+    },
+    {
+      "from": "done",
+      "to": "show",
+      "text": "yes"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions in src/tools.py"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

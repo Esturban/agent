@@ -14,6 +14,11 @@ python examples/56-contextual-compression/main.py
 
 Contextual compression: retrieve top-8 chunks with vector similarity, then use LLMChainFilter to ask the LLM "does this passage answer the query?" for each chunk, keeping only those that do. Reduces the context window sent to the generator, lowering hallucination risk and token cost.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script fetches eight passages, a model keeps only the relevant ones and answers from them, and the number dropped is printed with the answer." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph

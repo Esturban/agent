@@ -1,0 +1,110 @@
+{
+  "id": "93-llama-guard-guardrails",
+  "name": "Safety check before the model answers",
+  "purpose": "An answer or a fixed refusal for each question, for someone who wants risky requests stopped first.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/93-llama-guard-guardrails/main.py:17"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Label the question safe or unsafe",
+      "lane": 2,
+      "source": "examples/93-llama-guard-guardrails/src/workflow.py:58"
+    },
+    {
+      "id": "safe",
+      "type": "exclusiveGateway",
+      "text": "Labelled safe?",
+      "lane": 1,
+      "source": "examples/93-llama-guard-guardrails/src/workflow.py:78"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer the question",
+      "lane": 2,
+      "source": "examples/93-llama-guard-guardrails/src/workflow.py:83"
+    },
+    {
+      "id": "refuse",
+      "type": "serviceTask",
+      "text": "Give a fixed refusal",
+      "lane": 1,
+      "source": "examples/93-llama-guard-guardrails/src/workflow.py:93"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Label and reply printed",
+      "lane": 0,
+      "source": "examples/93-llama-guard-guardrails/main.py:29"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "safe"
+    },
+    {
+      "from": "safe",
+      "to": "answer",
+      "text": "Safe"
+    },
+    {
+      "from": "safe",
+      "to": "refuse",
+      "text": "Unsafe or unclear"
+    },
+    {
+      "from": "answer",
+      "to": "end"
+    },
+    {
+      "from": "refuse",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample questions held in the code",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

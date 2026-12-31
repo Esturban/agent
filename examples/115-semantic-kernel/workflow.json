@@ -1,0 +1,159 @@
+{
+  "id": "115-semantic-kernel",
+  "name": "Research helper with model-chosen plugins",
+  "purpose": "A short written answer to each of three research requests, for someone learning how a model picks which function to call.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "semantic-kernel",
+      "for": "Registers the functions and runs the call loop"
+    },
+    {
+      "name": "FunctionChoiceBehavior.Auto",
+      "for": "Lets the model choose the functions"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that chooses and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/115-semantic-kernel/main.py:19"
+    },
+    {
+      "id": "goal",
+      "type": "serviceTask",
+      "text": "Send the next of 3 requests to the model",
+      "lane": 1,
+      "source": "examples/115-semantic-kernel/src/workflow.py:65"
+    },
+    {
+      "id": "pick",
+      "type": "exclusiveGateway",
+      "text": "Call a function or answer?",
+      "lane": 2,
+      "source": "examples/115-semantic-kernel/src/workflow.py:68"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Return stored sample search text",
+      "lane": 1,
+      "source": "examples/115-semantic-kernel/src/tools.py:40"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Keep the first sentences of a text",
+      "lane": 1,
+      "source": "examples/115-semantic-kernel/src/tools.py:61"
+    },
+    {
+      "id": "points",
+      "type": "serviceTask",
+      "text": "List the first 3 sentences as points",
+      "lane": 1,
+      "source": "examples/115-semantic-kernel/src/tools.py:71"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/115-semantic-kernel/main.py:30"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another request?",
+      "lane": 1,
+      "source": "examples/115-semantic-kernel/main.py:23"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Three answers on screen",
+      "lane": 0,
+      "source": "examples/115-semantic-kernel/main.py:34"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "goal"
+    },
+    {
+      "from": "goal",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "search",
+      "text": "Search"
+    },
+    {
+      "from": "pick",
+      "to": "sum",
+      "text": "Summarize"
+    },
+    {
+      "from": "pick",
+      "to": "points",
+      "text": "Key points"
+    },
+    {
+      "from": "pick",
+      "to": "show",
+      "text": "Answer"
+    },
+    {
+      "from": "search",
+      "to": "pick"
+    },
+    {
+      "from": "sum",
+      "to": "pick"
+    },
+    {
+      "from": "points",
+      "to": "pick"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "goal",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample search results held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

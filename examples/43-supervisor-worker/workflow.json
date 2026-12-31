@@ -1,0 +1,145 @@
+{
+  "id": "43-supervisor-worker",
+  "name": "Supervisor and workers",
+  "purpose": "A written reply to a task from whichever of three specialist prompts fits it, for someone with mixed research and writing tasks.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Limits the choice to three workers"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of the choice"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample task",
+      "lane": 0,
+      "source": "examples/43-supervisor-worker/main.py:10"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Pick the best worker for the task",
+      "lane": 2,
+      "source": "examples/43-supervisor-worker/src/workflow.py:14"
+    },
+    {
+      "id": "which",
+      "type": "exclusiveGateway",
+      "text": "Which worker was picked?",
+      "lane": 1,
+      "source": "examples/43-supervisor-worker/src/workflow.py:30"
+    },
+    {
+      "id": "res",
+      "type": "serviceTask",
+      "text": "Write factual points",
+      "lane": 2,
+      "source": "examples/43-supervisor-worker/src/workflow.py:22"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Write a short summary",
+      "lane": 2,
+      "source": "examples/43-supervisor-worker/src/workflow.py:22"
+    },
+    {
+      "id": "ana",
+      "type": "serviceTask",
+      "text": "Write pros, cons and advice",
+      "lane": 2,
+      "source": "examples/43-supervisor-worker/src/workflow.py:22"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the worker and its reply",
+      "lane": 1,
+      "source": "examples/43-supervisor-worker/main.py:13"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Reply to the task on screen",
+      "lane": 0,
+      "source": "examples/43-supervisor-worker/main.py:14"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "which"
+    },
+    {
+      "from": "which",
+      "to": "res",
+      "text": "Researcher"
+    },
+    {
+      "from": "which",
+      "to": "sum",
+      "text": "Summarizer"
+    },
+    {
+      "from": "which",
+      "to": "ana",
+      "text": "Analyst"
+    },
+    {
+      "from": "res",
+      "to": "show"
+    },
+    {
+      "from": "sum",
+      "to": "show"
+    },
+    {
+      "from": "ana",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample tasks held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

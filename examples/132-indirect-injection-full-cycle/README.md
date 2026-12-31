@@ -5,6 +5,11 @@ teaching_ready: true
 
 The richest attack/defense example: shows the complete lifecycle of an indirect prompt injection. The attacker poisons a web page and an email with hidden instructions. The undefended agent executes them. The defended pipeline applies spotlighting (XML delimiters), privilege separation (no exfiltration tools in the research context), and pre-model injection scanning.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Each sample request to read a page or email runs unguarded and then guarded, with fewer tools and tagged text, and the two verdicts are printed side by side." src="workflow.svg">
+</picture>
+
 ## How to run
 
 ```bash

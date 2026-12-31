@@ -1,0 +1,188 @@
+{
+  "id": "111-openai-finetuning",
+  "name": "Fine-tuning a tone classifier",
+  "purpose": "An uploaded training file, or with training turned on an accuracy comparison, for a developer tuning a message tone classifier.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Makes the data and runs the stages"
+    },
+    {
+      "name": "OpenAI Files API",
+      "for": "Receives the training file"
+    },
+    {
+      "name": "OpenAI fine-tuning jobs",
+      "for": "Trains the new model"
+    },
+    {
+      "name": "OpenAI Chat Completions",
+      "for": "Classifies the test messages"
+    },
+    {
+      "name": "gpt-4o-mini-2024-07-18",
+      "for": "The base model that is tuned and compared"
+    },
+    {
+      "name": "JSONL",
+      "for": "File format of the training data"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "OpenAI service"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/111-openai-finetuning/main.py:12"
+    },
+    {
+      "id": "data",
+      "type": "serviceTask",
+      "text": "Build 50 training and 12 test messages",
+      "lane": 1,
+      "source": "examples/111-openai-finetuning/src/workflow.py:34"
+    },
+    {
+      "id": "up",
+      "type": "serviceTask",
+      "text": "Upload the training file",
+      "lane": 2,
+      "source": "examples/111-openai-finetuning/src/workflow.py:42"
+    },
+    {
+      "id": "dry",
+      "type": "exclusiveGateway",
+      "text": "Did a person call it with training on?",
+      "lane": 1,
+      "source": "examples/111-openai-finetuning/src/workflow.py:45"
+    },
+    {
+      "id": "e1",
+      "type": "endEvent",
+      "text": "File id and counts printed",
+      "lane": 0,
+      "source": "examples/111-openai-finetuning/main.py:13"
+    },
+    {
+      "id": "job",
+      "type": "serviceTask",
+      "text": "Start a training job",
+      "lane": 2,
+      "source": "examples/111-openai-finetuning/src/workflow.py:55"
+    },
+    {
+      "id": "poll",
+      "type": "serviceTask",
+      "text": "Check the job, every 30 seconds",
+      "lane": 1,
+      "source": "examples/111-openai-finetuning/src/tools.py:148"
+    },
+    {
+      "id": "done",
+      "type": "exclusiveGateway",
+      "text": "Has the job ended?",
+      "lane": 1,
+      "source": "examples/111-openai-finetuning/src/tools.py:151"
+    },
+    {
+      "id": "good",
+      "type": "exclusiveGateway",
+      "text": "Did it succeed?",
+      "lane": 1,
+      "source": "examples/111-openai-finetuning/src/workflow.py:61"
+    },
+    {
+      "id": "e2",
+      "type": "endEvent",
+      "text": "Job ended without a new model",
+      "lane": 0,
+      "source": "examples/111-openai-finetuning/src/workflow.py:63"
+    },
+    {
+      "id": "cmp",
+      "type": "serviceTask",
+      "text": "Classify test messages with both models",
+      "lane": 2,
+      "source": "examples/111-openai-finetuning/src/tools.py:194"
+    },
+    {
+      "id": "e3",
+      "type": "endEvent",
+      "text": "Both accuracy scores printed",
+      "lane": 0,
+      "source": "examples/111-openai-finetuning/src/workflow.py:73"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "data"
+    },
+    {
+      "from": "data",
+      "to": "up"
+    },
+    {
+      "from": "up",
+      "to": "dry"
+    },
+    {
+      "from": "dry",
+      "to": "e1",
+      "text": "No: main.py"
+    },
+    {
+      "from": "dry",
+      "to": "job",
+      "text": "Yes: started separately"
+    },
+    {
+      "from": "job",
+      "to": "poll"
+    },
+    {
+      "from": "poll",
+      "to": "done"
+    },
+    {
+      "from": "done",
+      "to": "poll",
+      "text": "No"
+    },
+    {
+      "from": "done",
+      "to": "good",
+      "text": "Yes"
+    },
+    {
+      "from": "good",
+      "to": "e2",
+      "text": "No"
+    },
+    {
+      "from": "good",
+      "to": "cmp",
+      "text": "Yes"
+    },
+    {
+      "from": "cmp",
+      "to": "e3"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "data/train.jsonl in the example folder",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,146 @@
+{
+  "id": "38-langgraph-command-pattern",
+  "name": "Send each task to the right handler",
+  "purpose": "A response written in the style that suits the task (code, explanation, maths or humour), for someone learning routing.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the router and one handler"
+    },
+    {
+      "name": "LangGraph Command",
+      "for": "Lets the router name the next step"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 4 tasks",
+      "lane": 0,
+      "source": "examples/38-langgraph-command-pattern/main.py:12"
+    },
+    {
+      "id": "route",
+      "type": "serviceTask",
+      "text": "Label the task with one of 4 kinds",
+      "lane": 2,
+      "source": "examples/38-langgraph-command-pattern/src/workflow.py:20"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Which kind?",
+      "lane": 1,
+      "source": "examples/38-langgraph-command-pattern/src/workflow.py:25"
+    },
+    {
+      "id": "code",
+      "type": "serviceTask",
+      "text": "Write the code",
+      "lane": 2,
+      "source": "examples/38-langgraph-command-pattern/src/workflow.py:29"
+    },
+    {
+      "id": "explain",
+      "type": "serviceTask",
+      "text": "Explain it simply",
+      "lane": 2,
+      "source": "examples/38-langgraph-command-pattern/src/workflow.py:34"
+    },
+    {
+      "id": "math",
+      "type": "serviceTask",
+      "text": "Solve it step by step",
+      "lane": 2,
+      "source": "examples/38-langgraph-command-pattern/src/workflow.py:39"
+    },
+    {
+      "id": "fun",
+      "type": "serviceTask",
+      "text": "Write a creative reply",
+      "lane": 2,
+      "source": "examples/38-langgraph-command-pattern/src/workflow.py:44"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Kind and response printed",
+      "lane": 0,
+      "source": "examples/38-langgraph-command-pattern/main.py:14"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "code",
+      "text": "Code"
+    },
+    {
+      "from": "q",
+      "to": "explain",
+      "text": "Explain or unknown"
+    },
+    {
+      "from": "q",
+      "to": "math",
+      "text": "Maths"
+    },
+    {
+      "from": "q",
+      "to": "fun",
+      "text": "Creative"
+    },
+    {
+      "from": "code",
+      "to": "end"
+    },
+    {
+      "from": "explain",
+      "to": "end"
+    },
+    {
+      "from": "math",
+      "to": "end"
+    },
+    {
+      "from": "fun",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample tasks held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

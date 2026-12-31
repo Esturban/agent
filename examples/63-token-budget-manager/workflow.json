@@ -1,0 +1,145 @@
+{
+  "id": "63-token-budget-manager",
+  "name": "Research that stops at a token limit",
+  "purpose": "A combined research summary, or partial notes once a token limit is reached, for someone who needs to cap what a run spends.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "tiktoken",
+      "for": "Counts tokens, the units models charge for"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a topic and four research steps",
+      "lane": 0,
+      "source": "examples/63-token-budget-manager/main.py:14"
+    },
+    {
+      "id": "res",
+      "type": "serviceTask",
+      "text": "Research the next step",
+      "lane": 2,
+      "source": "examples/63-token-budget-manager/src/workflow.py:31"
+    },
+    {
+      "id": "count",
+      "type": "serviceTask",
+      "text": "Count its tokens and add them up",
+      "lane": 1,
+      "source": "examples/63-token-budget-manager/src/workflow.py:34"
+    },
+    {
+      "id": "over",
+      "type": "exclusiveGateway",
+      "text": "Total at 800 tokens or more?",
+      "lane": 1,
+      "source": "examples/63-token-budget-manager/src/workflow.py:45"
+    },
+    {
+      "id": "done",
+      "type": "exclusiveGateway",
+      "text": "All four steps done?",
+      "lane": 1,
+      "source": "examples/63-token-budget-manager/src/workflow.py:56"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Combine the notes into a summary",
+      "lane": 2,
+      "source": "examples/63-token-budget-manager/src/workflow.py:62"
+    },
+    {
+      "id": "part",
+      "type": "serviceTask",
+      "text": "Keep partial notes with a warning",
+      "lane": 1,
+      "source": "examples/63-token-budget-manager/src/workflow.py:49"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the token log and the text",
+      "lane": 1,
+      "source": "examples/63-token-budget-manager/main.py:25"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Summary or partial notes on screen",
+      "lane": 0,
+      "source": "examples/63-token-budget-manager/main.py:30"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "res"
+    },
+    {
+      "from": "res",
+      "to": "count"
+    },
+    {
+      "from": "count",
+      "to": "over"
+    },
+    {
+      "from": "over",
+      "to": "part",
+      "text": "Yes"
+    },
+    {
+      "from": "over",
+      "to": "done",
+      "text": "No"
+    },
+    {
+      "from": "done",
+      "to": "res",
+      "text": "No"
+    },
+    {
+      "from": "done",
+      "to": "sum",
+      "text": "Yes"
+    },
+    {
+      "from": "sum",
+      "to": "show"
+    },
+    {
+      "from": "part",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Research steps held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

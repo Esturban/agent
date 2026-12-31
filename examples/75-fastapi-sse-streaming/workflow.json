@@ -1,0 +1,119 @@
+{
+  "id": "75-fastapi-sse-streaming",
+  "name": "Web service that streams an answer",
+  "purpose": "A web service that sends a model's answer piece by piece as it is written, for developers building a chat screen.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "FastAPI",
+      "for": "Serves the web request"
+    },
+    {
+      "name": "uvicorn",
+      "for": "Runs the web server"
+    },
+    {
+      "name": "Server-Sent Events",
+      "for": "Sends the pieces to the caller"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes the answer"
+    },
+    {
+      "name": "pydantic",
+      "for": "Checks the request shape"
+    }
+  ],
+  "lanes": [
+    "Web client",
+    "Server",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "A client posts a question",
+      "lane": 0,
+      "source": "examples/75-fastapi-sse-streaming/main.py:34"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Start the run and listen to its events",
+      "lane": 1,
+      "source": "examples/75-fastapi-sse-streaming/main.py:21"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write the answer in small pieces",
+      "lane": 2,
+      "source": "examples/75-fastapi-sse-streaming/src/workflow.py:10"
+    },
+    {
+      "id": "send",
+      "type": "serviceTask",
+      "text": "Pass on each piece as it arrives",
+      "lane": 1,
+      "source": "examples/75-fastapi-sse-streaming/main.py:29"
+    },
+    {
+      "id": "done",
+      "type": "serviceTask",
+      "text": "Send an end marker",
+      "lane": 1,
+      "source": "examples/75-fastapi-sse-streaming/main.py:30"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Full answer received piece by piece",
+      "lane": 0,
+      "source": "examples/75-fastapi-sse-streaming/main.py:35"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "send"
+    },
+    {
+      "from": "send",
+      "to": "done"
+    },
+    {
+      "from": "done",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "HTTP endpoint /ask on port 8000"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

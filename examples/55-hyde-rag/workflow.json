@@ -1,0 +1,104 @@
+{
+  "id": "55-hyde-rag",
+  "name": "Search with a guessed answer",
+  "purpose": "An answer to each sample question, found by first guessing an answer and searching with the guess, for someone learning search.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores text for search by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per sample question",
+      "lane": 0,
+      "source": "examples/55-hyde-rag/main.py:11"
+    },
+    {
+      "id": "guess",
+      "type": "serviceTask",
+      "text": "Write a guessed answer",
+      "lane": 2,
+      "source": "examples/55-hyde-rag/src/workflow.py:31"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find three passages closest to the guess",
+      "lane": 1,
+      "source": "examples/55-hyde-rag/src/workflow.py:35"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the question from those passages",
+      "lane": 2,
+      "source": "examples/55-hyde-rag/src/workflow.py:41"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the guess and the answer",
+      "lane": 1,
+      "source": "examples/55-hyde-rag/main.py:17"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/55-hyde-rag/main.py:19"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "guess"
+    },
+    {
+      "from": "guess",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample passages held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

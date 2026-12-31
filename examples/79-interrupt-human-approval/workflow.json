@@ -1,0 +1,142 @@
+{
+  "id": "79-interrupt-human-approval",
+  "name": "Pause for approval",
+  "purpose": "A record of which sample actions were approved or rejected, for a developer learning to pause a run for a decision.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "interrupt and Command",
+      "for": "Pause the run and resume it with the decision"
+    },
+    {
+      "name": "MemorySaver",
+      "for": "Holds the paused run in memory"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "Human reviewer"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 5 sample actions",
+      "lane": 0,
+      "source": "examples/79-interrupt-human-approval/main.py:13"
+    },
+    {
+      "id": "stage",
+      "type": "serviceTask",
+      "text": "Stage the action and its risk level",
+      "lane": 1,
+      "source": "examples/79-interrupt-human-approval/src/workflow.py:16"
+    },
+    {
+      "id": "pause",
+      "type": "serviceTask",
+      "text": "Pause and ask for approval",
+      "lane": 1,
+      "source": "examples/79-interrupt-human-approval/src/workflow.py:20"
+    },
+    {
+      "id": "decide",
+      "type": "userTask",
+      "text": "Reject if high risk, else approve (scripted)",
+      "lane": 2,
+      "source": "examples/79-interrupt-human-approval/main.py:36"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Approved?",
+      "lane": 1,
+      "source": "examples/79-interrupt-human-approval/src/workflow.py:27"
+    },
+    {
+      "id": "yes",
+      "type": "serviceTask",
+      "text": "Record the action as executed",
+      "lane": 1,
+      "source": "examples/79-interrupt-human-approval/src/workflow.py:28"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Record the action as rejected",
+      "lane": 1,
+      "source": "examples/79-interrupt-human-approval/src/workflow.py:29"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the result",
+      "lane": 1,
+      "source": "examples/79-interrupt-human-approval/main.py:45"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Decision printed for this action",
+      "lane": 0,
+      "source": "examples/79-interrupt-human-approval/main.py:45"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "stage"
+    },
+    {
+      "from": "stage",
+      "to": "pause"
+    },
+    {
+      "from": "pause",
+      "to": "decide"
+    },
+    {
+      "from": "decide",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "yes",
+      "text": "Yes"
+    },
+    {
+      "from": "ok",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "yes",
+      "to": "show"
+    },
+    {
+      "from": "no",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample actions held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "LangGraph installed; no API key is used"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

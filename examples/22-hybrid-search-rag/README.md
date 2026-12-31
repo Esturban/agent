@@ -7,7 +7,7 @@ teaching_ready: true
 
 ## Prerequisites
 **Keys:** `OPENAI_API_KEY`
-**Files:** none — knowledge base is hardcoded inline
+**Files:** none — knowledge base is downloaded from fakestoreapi.com
 **Colab:** not applicable — requires local package installation (rank-bm25, chromadb)
 
 ```bash
@@ -16,13 +16,18 @@ python examples/22-hybrid-search-rag/main.py
 
 Implements **Hybrid Search RAG** in LangGraph by combining BM25 keyword search with OpenAI vector embeddings via LangChain's `EnsembleRetriever`. Pure vector search excels at semantic paraphrases but fails on exact identifiers — model numbers, product codes, legal article references. BM25 (Robertson & Walker, 1994), the algorithm behind Elasticsearch and Google's initial retrieval stage, handles exact matches precisely. Merging both via Reciprocal Rank Fusion gives the production-grade approach used by Pinecone, Weaviate, and OpenSearch.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script downloads a product catalog, finds items by both matching words and meaning, and the model answers each sample question from them." src="workflow.svg">
+</picture>
+
 **Direct complement to** [12-basic-rag-notebook](../12-basic-rag-notebook/) — run that first to understand pure vector RAG, then compare retrieval quality here.
 
 ---
 
-### Why the knowledge base uses product model codes
+### Why the knowledge base is a product catalog
 
-The sample docs contain specific model names (`Apex-X200`, `Vertex-Pro`) that embedding models treat as nearly synonymous — they look similar in vector space even when they're different products. BM25 treats them as distinct terms. The annotated `SAMPLE_QUESTIONS` in `src/tools.py` mark which retriever wins each query, making the tradeoff concrete and observable.
+The sample docs are Fake Store products: titles contain specific words that BM25 matches exactly, while descriptions are prose that suits vector search. The annotated `SAMPLE_QUESTIONS` in `src/tools.py` mark which retriever wins each query, making the tradeoff concrete and observable.
 
 ---
 

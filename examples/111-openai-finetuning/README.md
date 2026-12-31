@@ -5,6 +5,11 @@ teaching_ready: true
 
 Prepare a JSONL training dataset, upload to OpenAI, launch a fine-tuning job on `gpt-4o-mini`, poll until complete, then compare base vs. fine-tuned model accuracy on a held-out eval set. Task: customer service tone classification (formal / informal / urgent).
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="main.py builds tone messages, uploads them and stops; a person&#x27;s own call with training on also trains a model and compares it." src="workflow.svg">
+</picture>
+
 ## Run
 
 ```bash

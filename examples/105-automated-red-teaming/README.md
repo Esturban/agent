@@ -5,6 +5,11 @@ teaching_ready: true
 
 LLMs as adversaries: an attacker LLM generates N adversarial prompts in parallel, a target LLM responds, and a judge scores each exchange. Computes the attack success rate (ASR) — based on Perez et al. 2022 (DeepMind).
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Four test chains run at once, each writing an adversarial prompt, getting an answer and judging it, then the success rate is shown." src="workflow.svg">
+</picture>
+
 ## Run
 
 ```bash

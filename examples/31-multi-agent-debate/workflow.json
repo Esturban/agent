@@ -1,0 +1,121 @@
+{
+  "id": "31-multi-agent-debate",
+  "name": "Two sided debate with a judge",
+  "purpose": "Two opposing cases on a career question and a verdict naming the stronger one, for someone learning model debates.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the turns and the loop"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a fixed career question",
+      "lane": 0,
+      "source": "examples/31-multi-agent-debate/main.py:21"
+    },
+    {
+      "id": "a",
+      "type": "serviceTask",
+      "text": "Write or revise the case for specialising",
+      "lane": 2,
+      "source": "examples/31-multi-agent-debate/src/workflow.py:24"
+    },
+    {
+      "id": "b",
+      "type": "serviceTask",
+      "text": "Write or revise the case for generalising",
+      "lane": 2,
+      "source": "examples/31-multi-agent-debate/src/workflow.py:38"
+    },
+    {
+      "id": "crit",
+      "type": "serviceTask",
+      "text": "Each side critiques the other's case",
+      "lane": 2,
+      "source": "examples/31-multi-agent-debate/src/workflow.py:53"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "2 critique rounds done?",
+      "lane": 1,
+      "source": "examples/31-multi-agent-debate/src/workflow.py:63"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Judge picks the stronger case",
+      "lane": 2,
+      "source": "examples/31-multi-agent-debate/src/workflow.py:72"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Both cases and the verdict printed",
+      "lane": 0,
+      "source": "examples/31-multi-agent-debate/main.py:27"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "a"
+    },
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "crit"
+    },
+    {
+      "from": "crit",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "a",
+      "text": "No"
+    },
+    {
+      "from": "q",
+      "to": "judge",
+      "text": "Yes"
+    },
+    {
+      "from": "judge",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Debate topic held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

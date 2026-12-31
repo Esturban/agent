@@ -20,6 +20,11 @@ parsing in a single decorator. Swapping `@openai.call` for `@anthropic.call` swi
 provider with no other code changes. This example extracts a `MeetingSummary` from the same
 transcript using both providers and compares results side-by-side.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The same sample meeting is summarized into four fields by an OpenAI model and then an Anthropic model, and the two results are printed side by side." src="workflow.svg">
+</picture>
+
 ---
 
 ### Provider-switch pattern

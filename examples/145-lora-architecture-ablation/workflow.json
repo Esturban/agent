@@ -1,0 +1,125 @@
+{
+  "id": "145-lora-architecture-ablation",
+  "name": "Compare four adapter setups",
+  "purpose": "A table of trainable weight share against training loss for 4 ways of adding trainable layers to a tiny model, for developers choosing one.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "for": "The tiny model trained each time"
+    },
+    {
+      "name": "transformers",
+      "for": "Loads the model and runs training"
+    },
+    {
+      "name": "peft",
+      "for": "Adds the small trainable layers"
+    },
+    {
+      "name": "datasets",
+      "for": "Holds the training rows"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the first of 4 setups",
+      "lane": 0,
+      "source": "examples/145-lora-architecture-ablation/src/workflow.py:20"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load a fresh copy of the tiny model",
+      "lane": 1,
+      "source": "examples/145-lora-architecture-ablation/src/tools.py:29"
+    },
+    {
+      "id": "add",
+      "type": "serviceTask",
+      "text": "Add layers for this setup, count weights",
+      "lane": 1,
+      "source": "examples/145-lora-architecture-ablation/src/tools.py:30"
+    },
+    {
+      "id": "train",
+      "type": "serviceTask",
+      "text": "Train 20 steps on one repeated sentence",
+      "lane": 2,
+      "source": "examples/145-lora-architecture-ablation/src/tools.py:42"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More setups left?",
+      "lane": 1,
+      "source": "examples/145-lora-architecture-ablation/src/workflow.py:20"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print the comparison table",
+      "lane": 1,
+      "source": "examples/145-lora-architecture-ablation/main.py:19"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Table of 4 setups on screen",
+      "lane": 0,
+      "source": "examples/145-lora-architecture-ablation/main.py:24"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "add"
+    },
+    {
+      "from": "add",
+      "to": "train"
+    },
+    {
+      "from": "train",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "load",
+      "text": "Yes, 4 in all"
+    },
+    {
+      "from": "more",
+      "to": "out",
+      "text": "No"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Hugging Face Hub",
+    "Sample sentence held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "torch, transformers, peft and datasets installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

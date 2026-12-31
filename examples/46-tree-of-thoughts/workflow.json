@@ -1,0 +1,108 @@
+{
+  "id": "46-tree-of-thoughts",
+  "name": "Best of three ideas",
+  "purpose": "A full answer to an open problem, grown from the highest-scored of three ideas, for someone weighing approaches.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Send",
+      "for": "Starts the three idea branches at once"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "Writes ideas, scores them and answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample problem",
+      "lane": 0,
+      "source": "examples/46-tree-of-thoughts/main.py:10"
+    },
+    {
+      "id": "br",
+      "type": "serviceTask",
+      "text": "Write and score 3 ideas, all at once",
+      "lane": 2,
+      "source": "examples/46-tree-of-thoughts/src/workflow.py:19"
+    },
+    {
+      "id": "best",
+      "type": "serviceTask",
+      "text": "Keep the highest-scored idea",
+      "lane": 1,
+      "source": "examples/46-tree-of-thoughts/src/workflow.py:53"
+    },
+    {
+      "id": "syn",
+      "type": "serviceTask",
+      "text": "Expand that idea into a full answer",
+      "lane": 2,
+      "source": "examples/46-tree-of-thoughts/src/workflow.py:65"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the scores and the answer",
+      "lane": 1,
+      "source": "examples/46-tree-of-thoughts/main.py:16"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Scores and final answer on screen",
+      "lane": 0,
+      "source": "examples/46-tree-of-thoughts/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "br"
+    },
+    {
+      "from": "br",
+      "to": "best"
+    },
+    {
+      "from": "best",
+      "to": "syn"
+    },
+    {
+      "from": "syn",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample problems held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

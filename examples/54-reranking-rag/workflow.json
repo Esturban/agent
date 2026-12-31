@@ -1,0 +1,109 @@
+{
+  "id": "54-reranking-rag",
+  "name": "Search, then re-sort the results",
+  "purpose": "An answer to each sample question, written from the four passages that a second, closer check ranked highest, for someone learning search.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores text for search by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "flashrank",
+      "for": "Re-sorts passages by fit to the question"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per sample question",
+      "lane": 0,
+      "source": "examples/54-reranking-rag/main.py:11"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Fetch the 20 closest passages",
+      "lane": 1,
+      "source": "examples/54-reranking-rag/src/workflow.py:24"
+    },
+    {
+      "id": "rank",
+      "type": "serviceTask",
+      "text": "Score again and keep the best four",
+      "lane": 1,
+      "source": "examples/54-reranking-rag/src/workflow.py:30"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer from those four passages",
+      "lane": 2,
+      "source": "examples/54-reranking-rag/src/workflow.py:37"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the top passage and answer",
+      "lane": 1,
+      "source": "examples/54-reranking-rag/main.py:19"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/54-reranking-rag/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "rank"
+    },
+    {
+      "from": "rank",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "FlashRank model download",
+    "Sample passages held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,145 @@
+{
+  "id": "15-crewai-research-crew",
+  "name": "Research and report crew",
+  "purpose": "A short structured report on a chosen topic, built from web search results, for the person who asked.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "CrewAI",
+      "for": "Runs the researcher and the writer in turn"
+    },
+    {
+      "name": "ddgs",
+      "for": "Web search, up to 5 results"
+    },
+    {
+      "name": "OpenAI API",
+      "for": "Serves the model behind both agents"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Web search"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Give a topic, or keep the default",
+      "lane": 0,
+      "source": "examples/15-crewai-research-crew/main.py:8"
+    },
+    {
+      "id": "crew",
+      "type": "serviceTask",
+      "text": "Set up a researcher and a writer",
+      "lane": 1,
+      "source": "examples/15-crewai-research-crew/main.py:12"
+    },
+    {
+      "id": "plan",
+      "type": "serviceTask",
+      "text": "Researcher reads the topic and results",
+      "lane": 2,
+      "source": "examples/15-crewai-research-crew/src/workflow.py:23"
+    },
+    {
+      "id": "need",
+      "type": "exclusiveGateway",
+      "text": "Search the web?",
+      "lane": 2,
+      "source": "examples/15-crewai-research-crew/src/workflow.py:11"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Fetch up to 5 search snippets",
+      "lane": 3,
+      "source": "examples/15-crewai-research-crew/src/tools.py:9"
+    },
+    {
+      "id": "facts",
+      "type": "serviceTask",
+      "text": "List 5 to 7 key facts",
+      "lane": 2,
+      "source": "examples/15-crewai-research-crew/src/workflow.py:24"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Writer drafts a 200-word report",
+      "lane": 2,
+      "source": "examples/15-crewai-research-crew/src/workflow.py:29"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the report",
+      "lane": 1,
+      "source": "examples/15-crewai-research-crew/main.py:15"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Report on screen",
+      "lane": 0,
+      "source": "examples/15-crewai-research-crew/main.py:15"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "crew"
+    },
+    {
+      "from": "crew",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "need"
+    },
+    {
+      "from": "need",
+      "to": "search",
+      "text": "yes"
+    },
+    {
+      "from": "search",
+      "to": "plan"
+    },
+    {
+      "from": "need",
+      "to": "facts",
+      "text": "no"
+    },
+    {
+      "from": "facts",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Web search engines",
+    "Topic typed on the command line"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access for web search"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

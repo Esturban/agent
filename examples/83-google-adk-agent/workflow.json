@@ -1,0 +1,142 @@
+{
+  "id": "83-google-adk-agent",
+  "name": "Google ADK knowledge agent",
+  "purpose": "A script that puts technology questions to a Gemini agent with a small lookup table, for someone comparing frameworks.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "google-adk LlmAgent",
+      "for": "Declares the agent and its two tools"
+    },
+    {
+      "name": "google-adk Runner",
+      "for": "Runs the model and tool loop"
+    },
+    {
+      "name": "InMemorySessionService",
+      "for": "Holds each conversation in memory"
+    },
+    {
+      "name": "gemini-2.0-flash",
+      "for": "The Google model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the first of 3 questions",
+      "lane": 0,
+      "source": "examples/83-google-adk-agent/main.py:33"
+    },
+    {
+      "id": "sess",
+      "type": "serviceTask",
+      "text": "Open a new session",
+      "lane": 1,
+      "source": "examples/83-google-adk-agent/src/workflow.py:41"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Read the question or the tool result",
+      "lane": 2,
+      "source": "examples/83-google-adk-agent/src/workflow.py:50"
+    },
+    {
+      "id": "tool",
+      "type": "exclusiveGateway",
+      "text": "What does the model ask for?",
+      "lane": 2,
+      "source": "examples/83-google-adk-agent/src/workflow.py:29"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Look up the topic in the table",
+      "lane": 1,
+      "source": "examples/83-google-adk-agent/src/tools.py:29"
+    },
+    {
+      "id": "list",
+      "type": "serviceTask",
+      "text": "List the topics in the table",
+      "lane": 1,
+      "source": "examples/83-google-adk-agent/src/tools.py:45"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read the text from a 'response' field",
+      "lane": 1,
+      "source": "examples/83-google-adk-agent/src/workflow.py:56"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Run stops without an answer",
+      "lane": 0,
+      "source": "examples/83-google-adk-agent/src/workflow.py:56"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "sess"
+    },
+    {
+      "from": "sess",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "tool"
+    },
+    {
+      "from": "tool",
+      "to": "search",
+      "text": "A lookup"
+    },
+    {
+      "from": "tool",
+      "to": "list",
+      "text": "The topic list"
+    },
+    {
+      "from": "tool",
+      "to": "read",
+      "text": "Final reply"
+    },
+    {
+      "from": "search",
+      "to": "ask"
+    },
+    {
+      "from": "list",
+      "to": "ask"
+    },
+    {
+      "from": "read",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Google Gemini API",
+    "Lookup table held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "A Google API key",
+    "google-adk and google-genai installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

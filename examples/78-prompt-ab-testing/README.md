@@ -12,6 +12,11 @@ python examples/78-prompt-ab-testing/main.py
 
 A/B tests two prompt variants (concise vs. detailed) across 5 questions, scores each response by word count, and declares a winner with a comparison table.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Five questions are each answered with a short prompt and a detailed prompt, both answers are scored by length, and the prompt with the higher average wins." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph

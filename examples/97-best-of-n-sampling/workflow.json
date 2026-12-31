@@ -1,0 +1,97 @@
+{
+  "id": "97-best-of-n-sampling",
+  "name": "Best of several tries, judged by a model",
+  "purpose": "The answer from the highest-scored of four tries at a problem, with each score, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "LangGraph Send",
+      "for": "Starts several copies of one step at once"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that solves and scores"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample problem",
+      "lane": 0,
+      "source": "examples/97-best-of-n-sampling/main.py:19"
+    },
+    {
+      "id": "solve",
+      "type": "serviceTask",
+      "text": "Solve the problem 4 times, all at once",
+      "lane": 2,
+      "source": "examples/97-best-of-n-sampling/src/workflow.py:33"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Score each try from 1 to 10, one by one",
+      "lane": 2,
+      "source": "examples/97-best-of-n-sampling/src/workflow.py:50"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Keep the answer with the top score",
+      "lane": 1,
+      "source": "examples/97-best-of-n-sampling/src/workflow.py:64"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Scores and best answer printed",
+      "lane": 0,
+      "source": "examples/97-best-of-n-sampling/main.py:35"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "solve"
+    },
+    {
+      "from": "solve",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample problems held in the code",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,227 @@
+{
+  "id": "6-multi-agent-graph",
+  "name": "Route shop messages to the right agent",
+  "purpose": "Printed replies to scripted laptop shop messages about products, orders or small talk, for the person running it.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Routes each message to one branch"
+    },
+    {
+      "name": "LangGraph create_react_agent",
+      "for": "Runs the product agent"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "Routes messages and writes replies"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns PDF text into searchable numbers"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the search index in memory"
+    },
+    {
+      "name": "pandas",
+      "for": "Holds the price and order tables"
+    },
+    {
+      "name": "MemorySaver",
+      "for": "Remembers each agent's conversation"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with scripted customer messages",
+      "lane": 0,
+      "source": "examples/6-multi-agent-graph/main.py:174"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index the product description PDF",
+      "lane": 1,
+      "source": "examples/6-multi-agent-graph/src/agent/product_qna.py:35"
+    },
+    {
+      "id": "next",
+      "type": "serviceTask",
+      "text": "Take the next message (scripted)",
+      "lane": 1,
+      "source": "examples/6-multi-agent-graph/main.py:186"
+    },
+    {
+      "id": "router",
+      "type": "serviceTask",
+      "text": "Name the kind of message in one word",
+      "lane": 2,
+      "source": "examples/6-multi-agent-graph/main.py:103"
+    },
+    {
+      "id": "kind",
+      "type": "exclusiveGateway",
+      "text": "Which kind?",
+      "lane": 1,
+      "source": "examples/6-multi-agent-graph/main.py:135"
+    },
+    {
+      "id": "product",
+      "type": "serviceTask",
+      "text": "Product agent looks up and answers",
+      "lane": 2,
+      "source": "examples/6-multi-agent-graph/main.py:33"
+    },
+    {
+      "id": "order",
+      "type": "serviceTask",
+      "text": "Order agent reads the order request",
+      "lane": 2,
+      "source": "examples/6-multi-agent-graph/src/agent/orders.py:60"
+    },
+    {
+      "id": "want",
+      "type": "exclusiveGateway",
+      "text": "Does it ask for a tool?",
+      "lane": 1,
+      "source": "examples/6-multi-agent-graph/src/agent/orders.py:70"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "Run the first lookup or change asked",
+      "lane": 1,
+      "source": "examples/6-multi-agent-graph/src/agent/orders.py:89"
+    },
+    {
+      "id": "small",
+      "type": "serviceTask",
+      "text": "Reply to small talk",
+      "lane": 2,
+      "source": "examples/6-multi-agent-graph/main.py:119"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the last message",
+      "lane": 1,
+      "source": "examples/6-multi-agent-graph/main.py:193"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Any messages left?",
+      "lane": 1,
+      "source": "examples/6-multi-agent-graph/main.py:186"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "All replies printed on screen",
+      "lane": 0,
+      "source": "examples/6-multi-agent-graph/main.py:193"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "next"
+    },
+    {
+      "from": "next",
+      "to": "router"
+    },
+    {
+      "from": "router",
+      "to": "kind"
+    },
+    {
+      "from": "kind",
+      "to": "product",
+      "text": "Product"
+    },
+    {
+      "from": "kind",
+      "to": "order",
+      "text": "Order"
+    },
+    {
+      "from": "kind",
+      "to": "small",
+      "text": "Small talk"
+    },
+    {
+      "from": "kind",
+      "to": "show",
+      "text": "Other"
+    },
+    {
+      "from": "product",
+      "to": "show"
+    },
+    {
+      "from": "order",
+      "to": "want"
+    },
+    {
+      "from": "want",
+      "to": "tool",
+      "text": "Yes"
+    },
+    {
+      "from": "tool",
+      "to": "order"
+    },
+    {
+      "from": "want",
+      "to": "show",
+      "text": "No"
+    },
+    {
+      "from": "small",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "next",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Laptop price and order tables (CSV)",
+    "Laptop description PDF",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "The three laptop data files in data/product"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

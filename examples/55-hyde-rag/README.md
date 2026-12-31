@@ -14,6 +14,11 @@ python examples/55-hyde-rag/main.py
 
 Hypothetical Document Embeddings (Gao et al. 2022): instead of embedding the raw query, ask the LLM to write a plausible answer first (even if hallucinated), then embed that answer and use it as the retrieval vector. The hypothesis lives in the same embedding space as real answer documents, producing better nearest-neighbor matches for question-style queries.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model first guesses an answer, the script finds the three passages closest to that guess, and the model answers the question from them." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph

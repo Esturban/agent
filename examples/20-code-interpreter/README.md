@@ -12,7 +12,12 @@ teaching_ready: true
 python examples/20-code-interpreter/main.py
 ```
 
-Implements a **code interpreter agent** in LangGraph. The agent receives a natural language coding task, writes Python code via an LLM, executes it in a `subprocess` sandbox with a 10-second timeout, and loops back to fix errors until the code runs successfully or `MAX_ITERATIONS` (default: 3) is reached.
+Implements a **code interpreter agent** in LangGraph. The agent receives a natural language coding task, writes Python code via an LLM, executes it in a `subprocess` with a 10-second timeout, and loops back to fix errors until the code runs successfully or `MAX_ITERATIONS` (default: 3) is reached.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The model writes Python for a task, the script runs it, and errors go back to the model for a fix, with at most 3 tries." src="workflow.svg">
+</picture>
 
 ---
 

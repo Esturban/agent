@@ -1,0 +1,174 @@
+{
+  "id": "25-adaptive-rag",
+  "name": "Routing each question to a source",
+  "purpose": "An answer from private notes or the web, whichever suits the question, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Wires the steps and the branches"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns notes into vectors for search"
+    },
+    {
+      "name": "Chroma",
+      "for": "Finds the 3 closest private notes"
+    },
+    {
+      "name": "DuckDuckGoSearchResults",
+      "for": "Web search, up to 3 results"
+    },
+    {
+      "name": "pydantic",
+      "for": "Limits the route to three choices"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Web search"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 5 sample questions",
+      "lane": 0,
+      "source": "examples/25-adaptive-rag/main.py:12"
+    },
+    {
+      "id": "cls",
+      "type": "serviceTask",
+      "text": "Choose where the answer should come from",
+      "lane": 2,
+      "source": "examples/25-adaptive-rag/src/workflow.py:54"
+    },
+    {
+      "id": "route",
+      "type": "exclusiveGateway",
+      "text": "Which source?",
+      "lane": 1,
+      "source": "examples/25-adaptive-rag/src/workflow.py:112"
+    },
+    {
+      "id": "err",
+      "type": "endEvent",
+      "text": "Run stops without an answer",
+      "lane": 0,
+      "source": "examples/25-adaptive-rag/src/workflow.py:112"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Fetch the 3 closest private notes",
+      "lane": 1,
+      "source": "examples/25-adaptive-rag/src/workflow.py:80"
+    },
+    {
+      "id": "vec",
+      "type": "serviceTask",
+      "text": "Answer only from those notes",
+      "lane": 2,
+      "source": "examples/25-adaptive-rag/src/workflow.py:82"
+    },
+    {
+      "id": "web",
+      "type": "serviceTask",
+      "text": "Search the web",
+      "lane": 3,
+      "source": "examples/25-adaptive-rag/src/workflow.py:96"
+    },
+    {
+      "id": "webans",
+      "type": "serviceTask",
+      "text": "Answer from the search results",
+      "lane": 2,
+      "source": "examples/25-adaptive-rag/src/workflow.py:97"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the route and the answer",
+      "lane": 1,
+      "source": "examples/25-adaptive-rag/main.py:16"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/25-adaptive-rag/main.py:16"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "cls"
+    },
+    {
+      "from": "cls",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "err",
+      "text": "general"
+    },
+    {
+      "from": "route",
+      "to": "find",
+      "text": "private"
+    },
+    {
+      "from": "route",
+      "to": "web",
+      "text": "current"
+    },
+    {
+      "from": "find",
+      "to": "vec"
+    },
+    {
+      "from": "web",
+      "to": "webans"
+    },
+    {
+      "from": "vec",
+      "to": "show"
+    },
+    {
+      "from": "webans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "DuckDuckGo web search",
+    "In-memory Chroma store",
+    "Sample notes in src/tools.py"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access for web search"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,100 @@
+{
+  "id": "92-agent-sandboxing-e2b",
+  "name": "Run model-written code in a sandbox",
+  "purpose": "Python code written for a task, its output from an isolated cloud machine and a short explanation, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "e2b-code-interpreter",
+      "for": "Runs the code in a short-lived cloud machine"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "E2B sandbox"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample task",
+      "lane": 0,
+      "source": "examples/92-agent-sandboxing-e2b/main.py:16"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write Python code for the task",
+      "lane": 2,
+      "source": "examples/92-agent-sandboxing-e2b/src/workflow.py:45"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run the code in a fresh cloud machine",
+      "lane": 3,
+      "source": "examples/92-agent-sandboxing-e2b/src/workflow.py:66"
+    },
+    {
+      "id": "explain",
+      "type": "serviceTask",
+      "text": "Explain what the output means",
+      "lane": 2,
+      "source": "examples/92-agent-sandboxing-e2b/src/workflow.py:93"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Code, output and explanation printed",
+      "lane": 0,
+      "source": "examples/92-agent-sandboxing-e2b/main.py:39"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "explain"
+    },
+    {
+      "from": "explain",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample tasks held in the code",
+    "OpenAI API",
+    "E2B cloud sandbox",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "An E2B API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

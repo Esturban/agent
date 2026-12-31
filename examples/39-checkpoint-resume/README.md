@@ -13,6 +13,11 @@ python examples/39-checkpoint-resume/main.py
 
 Demonstrates LangGraph's `SqliteSaver` checkpointer: persist full graph state to SQLite mid-run, resume from any `thread_id`, and inspect historical states. Shows how thread-based isolation lets multiple tasks run independently with full state recovery.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="For each sample topic the model writes three parts one at a time, progress is saved after each, and the saved state is read back and printed." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph

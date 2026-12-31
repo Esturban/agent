@@ -19,6 +19,11 @@ model validation and automatic retry on `ValidationError`. This example extracts
 models — `MeetingNotes`, `ProductReview`, `UserAddress` — from real sample texts,
 demonstrating how instructor turns unstructured text into type-safe Python objects.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model fills a fixed set of fields from a meeting, a review and an address; answers that fail the checks are asked again, and the results are printed." src="workflow.svg">
+</picture>
+
 ---
 
 ### Pattern

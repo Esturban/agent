@@ -3,15 +3,20 @@ teaching_ready: true
 ---
 # 120 — Long-Context Agent
 
-Compare full-document reasoning vs. chunked RAG on a 3,000-word synthetic report across 5 multi-hop questions.
+Compare full-document reasoning vs. chunked RAG on a synthetic report of about 1,000 words across 5 questions.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Five questions about a sample report are answered once with the whole report and once from retrieved pieces, then scored by matching words and compared." src="workflow.svg">
+</picture>
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent/blob/master/examples/120-long-context-agent/long_context_agent_workbook.ipynb)
 
 ## What it does
 
-- Loads a 3,000-word synthetic AI systems report
-- Answers 5 multi-hop questions using: (1) full document in context, (2) keyword-overlap chunked RAG
-- Scores both approaches and compares faithfulness and latency
+- Loads a synthetic AI systems report of about 1,000 words
+- Answers 5 questions using: (1) full document in context, (2) keyword-overlap chunked RAG
+- Scores both approaches by word match and compares scores and latency
 
 ## How to run
 

@@ -1,0 +1,126 @@
+{
+  "id": "39-checkpoint-resume",
+  "name": "Checkpoint and resume",
+  "purpose": "A three-part written answer on a topic, saved after each part, for a developer learning how to keep a run's progress.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "SqliteSaver",
+      "for": "Saves the run's progress to a file"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample topic",
+      "lane": 0,
+      "source": "examples/39-checkpoint-resume/main.py:10"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write the next part of the answer",
+      "lane": 2,
+      "source": "examples/39-checkpoint-resume/src/workflow.py:13"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save progress to a database file",
+      "lane": 1,
+      "source": "examples/39-checkpoint-resume/src/workflow.py:31"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "All 3 parts written?",
+      "lane": 1,
+      "source": "examples/39-checkpoint-resume/src/workflow.py:23"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print part count and last part",
+      "lane": 1,
+      "source": "examples/39-checkpoint-resume/main.py:19"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read the saved progress back and print it",
+      "lane": 1,
+      "source": "examples/39-checkpoint-resume/main.py:24"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer preview and saved state on screen",
+      "lane": 0,
+      "source": "examples/39-checkpoint-resume/main.py:25"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "write",
+      "text": "No"
+    },
+    {
+      "from": "more",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "show",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "SQLite file in the temporary folder",
+    "Sample topics held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

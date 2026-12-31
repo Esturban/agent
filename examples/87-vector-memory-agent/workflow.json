@@ -1,0 +1,142 @@
+{
+  "id": "87-vector-memory-agent",
+  "name": "Memory search by meaning",
+  "purpose": "Personal answers that use only the few stored conversation turns closest in meaning to each question.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChromaDB",
+      "for": "Stores turns and finds the closest ones"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers to compare meaning"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs find, answer and save in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "ChromaDB"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the script",
+      "lane": 0,
+      "source": "examples/87-vector-memory-agent/main.py:16"
+    },
+    {
+      "id": "seed",
+      "type": "serviceTask",
+      "text": "Store 8 sample conversation turns",
+      "lane": 3,
+      "source": "examples/87-vector-memory-agent/main.py:23"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find the 3 turns closest in meaning",
+      "lane": 3,
+      "source": "examples/87-vector-memory-agent/src/workflow.py:28"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the question using those turns",
+      "lane": 2,
+      "source": "examples/87-vector-memory-agent/src/workflow.py:43"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Store this question and answer",
+      "lane": 3,
+      "source": "examples/87-vector-memory-agent/src/workflow.py:50"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the turns used and the answer",
+      "lane": 1,
+      "source": "examples/87-vector-memory-agent/main.py:39"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More of the 4 questions left?",
+      "lane": 1,
+      "source": "examples/87-vector-memory-agent/main.py:28"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Four answers on screen",
+      "lane": 0,
+      "source": "examples/87-vector-memory-agent/main.py:39"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "seed"
+    },
+    {
+      "from": "seed",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "find",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "ChromaDB held in memory",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "chromadb installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

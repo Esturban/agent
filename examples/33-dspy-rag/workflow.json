@@ -1,0 +1,114 @@
+{
+  "id": "33-dspy-rag",
+  "name": "Prompts with automatically picked examples",
+  "purpose": "Two answers to each question, with and without automatically picked worked examples, for someone comparing the two.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "DSPy",
+      "for": "Builds the prompts and calls the model"
+    },
+    {
+      "name": "BootstrapFewShot",
+      "for": "Picks worked examples to add"
+    },
+    {
+      "name": "ChainOfThought",
+      "for": "Asks for reasoning before the answer"
+    },
+    {
+      "name": "openai/gpt-4o-mini",
+      "for": "The model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 4 training questions",
+      "lane": 0,
+      "source": "examples/33-dspy-rag/main.py:12"
+    },
+    {
+      "id": "compile",
+      "type": "serviceTask",
+      "text": "Build up to 2 worked examples from them",
+      "lane": 2,
+      "source": "examples/33-dspy-rag/src/workflow.py:24"
+    },
+    {
+      "id": "base",
+      "type": "serviceTask",
+      "text": "Find up to 3 facts, answer without examples",
+      "lane": 2,
+      "source": "examples/33-dspy-rag/main.py:16"
+    },
+    {
+      "id": "comp",
+      "type": "serviceTask",
+      "text": "Find up to 3 facts, answer with examples",
+      "lane": 2,
+      "source": "examples/33-dspy-rag/main.py:17"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another of the 3 questions?",
+      "lane": 1,
+      "source": "examples/33-dspy-rag/main.py:14"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Both answers printed for each question",
+      "lane": 0,
+      "source": "examples/33-dspy-rag/main.py:19"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "compile"
+    },
+    {
+      "from": "compile",
+      "to": "base"
+    },
+    {
+      "from": "base",
+      "to": "comp"
+    },
+    {
+      "from": "comp",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "base",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Questions and facts held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

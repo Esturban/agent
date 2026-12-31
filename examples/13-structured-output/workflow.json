@@ -1,0 +1,98 @@
+{
+  "id": "13-structured-output",
+  "name": "Build a profile from a web search",
+  "purpose": "A printed profile of a company or person, with summary, key facts and confidence, for the person who named it.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs search, then extraction"
+    },
+    {
+      "name": "DDGS",
+      "for": "DuckDuckGo web search"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "Writes the profile"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of the profile"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Name a company or person",
+      "lane": 0,
+      "source": "examples/13-structured-output/main.py:11"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Search the web, 5 results",
+      "lane": 1,
+      "source": "examples/13-structured-output/src/tools.py:6"
+    },
+    {
+      "id": "extract",
+      "type": "serviceTask",
+      "text": "Fill in the profile from the results",
+      "lane": 2,
+      "source": "examples/13-structured-output/src/workflow.py:32"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the profile",
+      "lane": 1,
+      "source": "examples/13-structured-output/main.py:14"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Profile printed on screen",
+      "lane": 0,
+      "source": "examples/13-structured-output/main.py:14"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "search"
+    },
+    {
+      "from": "search",
+      "to": "extract"
+    },
+    {
+      "from": "extract",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "DuckDuckGo web search",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,110 @@
+{
+  "id": "72-batch-agent-runner",
+  "name": "Run many model tasks in batches",
+  "purpose": "Short answers to 9 sample questions and a count of successes, for someone who needs to send many model requests without sending all at once.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "asyncio",
+      "for": "Runs each batch of 3 at once"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that answers the questions"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 9 sample questions",
+      "lane": 0,
+      "source": "examples/72-batch-agent-runner/main.py:13"
+    },
+    {
+      "id": "split",
+      "type": "serviceTask",
+      "text": "Split them into batches of 3",
+      "lane": 1,
+      "source": "examples/72-batch-agent-runner/src/workflow.py:11"
+    },
+    {
+      "id": "send",
+      "type": "serviceTask",
+      "text": "Ask 3, all at once, up to 3 tries each",
+      "lane": 2,
+      "source": "examples/72-batch-agent-runner/src/workflow.py:15"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another batch?",
+      "lane": 1,
+      "source": "examples/72-batch-agent-runner/src/workflow.py:13"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Count successes and errors",
+      "lane": 1,
+      "source": "examples/72-batch-agent-runner/main.py:15"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Status and answer for each question",
+      "lane": 0,
+      "source": "examples/72-batch-agent-runner/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "send"
+    },
+    {
+      "from": "send",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "send",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "sum",
+      "text": "No"
+    },
+    {
+      "from": "sum",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

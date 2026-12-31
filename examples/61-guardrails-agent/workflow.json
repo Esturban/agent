@@ -1,0 +1,128 @@
+{
+  "id": "61-guardrails-agent",
+  "name": "Check questions before and after",
+  "purpose": "An answer to each coding question, or a blocked notice for off-topic or personal ones, for someone putting checks around a chatbot.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each check result"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per sample message",
+      "lane": 0,
+      "source": "examples/61-guardrails-agent/main.py:31"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Judge topic and personal details",
+      "lane": 2,
+      "source": "examples/61-guardrails-agent/src/workflow.py:25"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "On topic and no personal details?",
+      "lane": 1,
+      "source": "examples/61-guardrails-agent/src/workflow.py:37"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer as a coding helper",
+      "lane": 2,
+      "source": "examples/61-guardrails-agent/src/workflow.py:40"
+    },
+    {
+      "id": "verify",
+      "type": "serviceTask",
+      "text": "Judge the answer and record a verdict",
+      "lane": 2,
+      "source": "examples/61-guardrails-agent/src/workflow.py:47"
+    },
+    {
+      "id": "block",
+      "type": "serviceTask",
+      "text": "Write a blocked notice with the reason",
+      "lane": 1,
+      "source": "examples/61-guardrails-agent/src/workflow.py:56"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print status, answer and any verdict",
+      "lane": 1,
+      "source": "examples/61-guardrails-agent/main.py:37"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer or block notice on screen",
+      "lane": 0,
+      "source": "examples/61-guardrails-agent/main.py:43"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "ans",
+      "text": "Yes"
+    },
+    {
+      "from": "ok",
+      "to": "block",
+      "text": "No"
+    },
+    {
+      "from": "ans",
+      "to": "verify"
+    },
+    {
+      "from": "verify",
+      "to": "show"
+    },
+    {
+      "from": "block",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample messages held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

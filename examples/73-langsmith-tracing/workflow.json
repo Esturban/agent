@@ -1,0 +1,127 @@
+{
+  "id": "73-langsmith-tracing",
+  "name": "Record each agent run for review",
+  "purpose": "Answers to 3 sample questions, with each run recorded in LangSmith when tracing is on, for someone who wants to inspect runs.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "LangSmith traceable",
+      "for": "Records each run for the web view"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that answers the questions"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "LangSmith"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 3 sample questions",
+      "lane": 0,
+      "source": "examples/73-langsmith-tracing/main.py:22"
+    },
+    {
+      "id": "flag",
+      "type": "serviceTask",
+      "text": "Print whether tracing is switched on",
+      "lane": 1,
+      "source": "examples/73-langsmith-tracing/main.py:18"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the next question",
+      "lane": 2,
+      "source": "examples/73-langsmith-tracing/src/workflow.py:11"
+    },
+    {
+      "id": "rec",
+      "type": "serviceTask",
+      "text": "Record the run, if tracing is on",
+      "lane": 3,
+      "source": "examples/73-langsmith-tracing/src/workflow.py:8"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the question and answer",
+      "lane": 1,
+      "source": "examples/73-langsmith-tracing/main.py:24"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another question?",
+      "lane": 1,
+      "source": "examples/73-langsmith-tracing/main.py:22"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers to 3 questions on screen",
+      "lane": 0,
+      "source": "examples/73-langsmith-tracing/main.py:27"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "flag"
+    },
+    {
+      "from": "flag",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "rec"
+    },
+    {
+      "from": "rec",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "ans",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "LangSmith",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Optional LangSmith API key, with tracing on"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

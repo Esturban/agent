@@ -1,0 +1,163 @@
+{
+  "id": "121-structured-generation-outlines",
+  "name": "Forcing model output into a fixed format",
+  "purpose": "A person record, a phone number and a mood label in set formats, comparing a local constrained model with a hosted one, for developers.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "outlines",
+      "for": "Limits a local model to the allowed format"
+    },
+    {
+      "name": "microsoft/phi-2",
+      "for": "The local model used when it can be loaded"
+    },
+    {
+      "name": "instructor",
+      "for": "Returns checked fields from the hosted model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The hosted OpenAI model"
+    },
+    {
+      "name": "pydantic",
+      "for": "Defines the record fields"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/121-structured-generation-outlines/main.py:17"
+    },
+    {
+      "id": "p1",
+      "type": "serviceTask",
+      "text": "Person record: local model or stand-in",
+      "lane": 1,
+      "source": "examples/121-structured-generation-outlines/src/workflow.py:30"
+    },
+    {
+      "id": "has",
+      "type": "exclusiveGateway",
+      "text": "Is instructor installed?",
+      "lane": 1,
+      "source": "examples/121-structured-generation-outlines/src/tools.py:90"
+    },
+    {
+      "id": "p2",
+      "type": "serviceTask",
+      "text": "Person record by gpt-4o-mini, retry limit 3",
+      "lane": 2,
+      "source": "examples/121-structured-generation-outlines/src/tools.py:93"
+    },
+    {
+      "id": "p3",
+      "type": "serviceTask",
+      "text": "Person record by gpt-4o-mini as JSON",
+      "lane": 2,
+      "source": "examples/121-structured-generation-outlines/src/tools.py:106"
+    },
+    {
+      "id": "phone",
+      "type": "serviceTask",
+      "text": "Phone number: local model or stand-in",
+      "lane": 1,
+      "source": "examples/121-structured-generation-outlines/src/workflow.py:40"
+    },
+    {
+      "id": "m1",
+      "type": "serviceTask",
+      "text": "Mood label: local model or first choice",
+      "lane": 1,
+      "source": "examples/121-structured-generation-outlines/src/workflow.py:47"
+    },
+    {
+      "id": "m2",
+      "type": "serviceTask",
+      "text": "Mood label from gpt-4o-mini",
+      "lane": 2,
+      "source": "examples/121-structured-generation-outlines/src/workflow.py:53"
+    },
+    {
+      "id": "notes",
+      "type": "serviceTask",
+      "text": "Print a comparison of the approaches",
+      "lane": 1,
+      "source": "examples/121-structured-generation-outlines/src/workflow.py:61"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Results of both approaches on screen",
+      "lane": 0,
+      "source": "examples/121-structured-generation-outlines/main.py:18"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "p1"
+    },
+    {
+      "from": "p1",
+      "to": "has"
+    },
+    {
+      "from": "has",
+      "to": "p2",
+      "text": "Yes"
+    },
+    {
+      "from": "has",
+      "to": "p3",
+      "text": "No"
+    },
+    {
+      "from": "p2",
+      "to": "phone"
+    },
+    {
+      "from": "p3",
+      "to": "phone"
+    },
+    {
+      "from": "phone",
+      "to": "m1"
+    },
+    {
+      "from": "m1",
+      "to": "m2"
+    },
+    {
+      "from": "m2",
+      "to": "notes"
+    },
+    {
+      "from": "notes",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "microsoft/phi-2 model files",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Optional outlines, transformers and torch"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

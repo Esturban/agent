@@ -1,0 +1,232 @@
+{
+  "id": "3-prospect-agent",
+  "name": "Draft outreach to your connections",
+  "purpose": "A spreadsheet of your connections, each with a drafted outreach message, a confidence score and source links, for you to use.",
+  "stack": [
+    {
+      "name": "pandas",
+      "for": "Reads and writes the spreadsheets"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs research, then writing"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Writes queries, facts and the message"
+    },
+    {
+      "name": "DuckDuckGoSearchResults",
+      "for": "Default news search"
+    },
+    {
+      "name": "BraveSearch",
+      "for": "Optional search provider"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of the records"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a connections spreadsheet",
+      "lane": 0,
+      "source": "examples/3-prospect-agent/main.py:221"
+    },
+    {
+      "id": "read",
+      "type": "serviceTask",
+      "text": "Read it, filter by date if asked",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/main.py:29"
+    },
+    {
+      "id": "queries",
+      "type": "serviceTask",
+      "text": "Write 3 search queries for one person",
+      "lane": 2,
+      "source": "examples/3-prospect-agent/src/agent.py:94"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Search the news for each query",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/src/agent.py:112"
+    },
+    {
+      "id": "facts",
+      "type": "serviceTask",
+      "text": "Sum up recent facts with links",
+      "lane": 2,
+      "source": "examples/3-prospect-agent/src/agent.py:143"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Keep only lines that carry a link",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/src/agent.py:151"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Draft a short message and a score",
+      "lane": 2,
+      "source": "examples/3-prospect-agent/src/agent.py:201"
+    },
+    {
+      "id": "links",
+      "type": "serviceTask",
+      "text": "Attach up to 3 source links",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/src/agent.py:217"
+    },
+    {
+      "id": "error",
+      "type": "exclusiveGateway",
+      "text": "Did research or drafting hit an error?",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/main.py:100"
+    },
+    {
+      "id": "gaveup",
+      "type": "exclusiveGateway",
+      "text": "Did all 3 tries end in an error?",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/main.py:105"
+    },
+    {
+      "id": "partial",
+      "type": "serviceTask",
+      "text": "Save the finished rows and stop",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/main.py:186"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More people left?",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/main.py:119"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save the spreadsheet with drafts",
+      "lane": 1,
+      "source": "examples/3-prospect-agent/main.py:199"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Drafts ready in a spreadsheet",
+      "lane": 0,
+      "source": "examples/3-prospect-agent/main.py:217"
+    },
+    {
+      "id": "stop",
+      "type": "endEvent",
+      "text": "Run stopped with the error shown",
+      "lane": 0,
+      "source": "examples/3-prospect-agent/main.py:190"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "read"
+    },
+    {
+      "from": "read",
+      "to": "queries"
+    },
+    {
+      "from": "queries",
+      "to": "search"
+    },
+    {
+      "from": "search",
+      "to": "facts"
+    },
+    {
+      "from": "facts",
+      "to": "keep"
+    },
+    {
+      "from": "keep",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "links"
+    },
+    {
+      "from": "links",
+      "to": "error"
+    },
+    {
+      "from": "error",
+      "to": "gaveup",
+      "text": "Yes"
+    },
+    {
+      "from": "error",
+      "to": "more",
+      "text": "No"
+    },
+    {
+      "from": "gaveup",
+      "to": "partial",
+      "text": "Yes"
+    },
+    {
+      "from": "gaveup",
+      "to": "queries",
+      "text": "No, try again"
+    },
+    {
+      "from": "partial",
+      "to": "stop"
+    },
+    {
+      "from": "more",
+      "to": "queries",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "save",
+      "text": "No"
+    },
+    {
+      "from": "save",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "DuckDuckGo news search",
+    "Brave Search API, if chosen",
+    "Connections spreadsheet in and out"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "A LinkedIn connections export",
+    "Internet access"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

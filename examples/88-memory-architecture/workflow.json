@@ -1,0 +1,153 @@
+{
+  "id": "88-memory-architecture",
+  "name": "Three kinds of agent memory",
+  "purpose": "Answers shaped by remembered events, facts and behaviour rules, for someone designing memory for an agent.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs sorting, then answering"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Sorts each input and answers it"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 4 inputs",
+      "lane": 0,
+      "source": "examples/88-memory-architecture/main.py:21"
+    },
+    {
+      "id": "sort",
+      "type": "serviceTask",
+      "text": "Name the kind of memory for the input",
+      "lane": 2,
+      "source": "examples/88-memory-architecture/src/workflow.py:38"
+    },
+    {
+      "id": "kind",
+      "type": "exclusiveGateway",
+      "text": "Which kind?",
+      "lane": 1,
+      "source": "examples/88-memory-architecture/src/workflow.py:44"
+    },
+    {
+      "id": "ev",
+      "type": "serviceTask",
+      "text": "Add it to the event log",
+      "lane": 1,
+      "source": "examples/88-memory-architecture/src/workflow.py:45"
+    },
+    {
+      "id": "fact",
+      "type": "serviceTask",
+      "text": "Save it as the latest fact",
+      "lane": 1,
+      "source": "examples/88-memory-architecture/src/workflow.py:49"
+    },
+    {
+      "id": "rule",
+      "type": "serviceTask",
+      "text": "Add it to the behaviour rules",
+      "lane": 1,
+      "source": "examples/88-memory-architecture/src/workflow.py:51"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer with rules, facts and last 5 events",
+      "lane": 2,
+      "source": "examples/88-memory-architecture/src/workflow.py:70"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer and memory counts",
+      "lane": 1,
+      "source": "examples/88-memory-architecture/main.py:30"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/88-memory-architecture/main.py:31"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "sort"
+    },
+    {
+      "from": "sort",
+      "to": "kind"
+    },
+    {
+      "from": "kind",
+      "to": "ev",
+      "text": "Event"
+    },
+    {
+      "from": "kind",
+      "to": "fact",
+      "text": "Fact"
+    },
+    {
+      "from": "kind",
+      "to": "rule",
+      "text": "Rule"
+    },
+    {
+      "from": "kind",
+      "to": "ans",
+      "text": "Other word"
+    },
+    {
+      "from": "ev",
+      "to": "ans"
+    },
+    {
+      "from": "fact",
+      "to": "ans"
+    },
+    {
+      "from": "rule",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Memory held in the running script",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

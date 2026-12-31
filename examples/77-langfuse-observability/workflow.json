@@ -1,0 +1,130 @@
+{
+  "id": "77-langfuse-observability",
+  "name": "Tracing model calls",
+  "purpose": "Answers with a log of each model call and a shared trace number, for a developer who wants to see what was sent and returned.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    },
+    {
+      "name": "BaseCallbackHandler",
+      "for": "Records the start and end of each model call"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 sample tasks",
+      "lane": 0,
+      "source": "examples/77-langfuse-observability/main.py:16"
+    },
+    {
+      "id": "tracer",
+      "type": "serviceTask",
+      "text": "Give the run a trace number and a logger",
+      "lane": 1,
+      "source": "examples/77-langfuse-observability/main.py:18"
+    },
+    {
+      "id": "logs",
+      "type": "serviceTask",
+      "text": "Log the question as the call starts",
+      "lane": 1,
+      "source": "examples/77-langfuse-observability/src/workflow.py:24"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Answer the question",
+      "lane": 2,
+      "source": "examples/77-langfuse-observability/src/workflow.py:35"
+    },
+    {
+      "id": "loge",
+      "type": "serviceTask",
+      "text": "Log the reply as the call ends",
+      "lane": 1,
+      "source": "examples/77-langfuse-observability/src/workflow.py:28"
+    },
+    {
+      "id": "tag",
+      "type": "serviceTask",
+      "text": "Put the trace number before the answer",
+      "lane": 1,
+      "source": "examples/77-langfuse-observability/src/workflow.py:39"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer and the logged events",
+      "lane": 1,
+      "source": "examples/77-langfuse-observability/main.py:23"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer and its trace on screen",
+      "lane": 0,
+      "source": "examples/77-langfuse-observability/main.py:26"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "tracer"
+    },
+    {
+      "from": "tracer",
+      "to": "logs"
+    },
+    {
+      "from": "logs",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "loge"
+    },
+    {
+      "from": "loge",
+      "to": "tag"
+    },
+    {
+      "from": "tag",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "An event list held in memory",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

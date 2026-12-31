@@ -1,0 +1,133 @@
+{
+  "id": "32-speculative-rag",
+  "name": "Answer first, then check the facts",
+  "purpose": "A draft answer, a label for each fact in it and a rewrite if any is unsupported, for someone learning to check answers.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns text into numbers for searching"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "The embedding model used"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the stored texts for checking"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/32-speculative-rag/main.py:12"
+    },
+    {
+      "id": "draft",
+      "type": "serviceTask",
+      "text": "Draft an answer without searching",
+      "lane": 2,
+      "source": "examples/32-speculative-rag/src/workflow.py:26"
+    },
+    {
+      "id": "claims",
+      "type": "serviceTask",
+      "text": "List the facts in the draft",
+      "lane": 2,
+      "source": "examples/32-speculative-rag/src/workflow.py:32"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Check each fact against 2 stored texts",
+      "lane": 2,
+      "source": "examples/32-speculative-rag/src/workflow.py:50"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "All facts supported?",
+      "lane": 1,
+      "source": "examples/32-speculative-rag/src/workflow.py:66"
+    },
+    {
+      "id": "revise",
+      "type": "serviceTask",
+      "text": "Rewrite the unsupported parts",
+      "lane": 2,
+      "source": "examples/32-speculative-rag/src/workflow.py:75"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Draft, fact labels and any rewrite printed",
+      "lane": 0,
+      "source": "examples/32-speculative-rag/main.py:22"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "draft"
+    },
+    {
+      "from": "draft",
+      "to": "claims"
+    },
+    {
+      "from": "claims",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "end",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "revise",
+      "text": "No"
+    },
+    {
+      "from": "revise",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions and texts held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

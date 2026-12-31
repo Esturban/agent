@@ -1,0 +1,86 @@
+{
+  "id": "89-self-consistency",
+  "name": "Self-consistency by majority vote",
+  "purpose": "A majority-vote answer to a maths or logic question, for someone comparing several separate tries.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "LangGraph Send",
+      "for": "Starts several copies of one step at once"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/89-self-consistency/main.py:16"
+    },
+    {
+      "id": "solve",
+      "type": "serviceTask",
+      "text": "Solve the question 5 times, all at once",
+      "lane": 2,
+      "source": "examples/89-self-consistency/src/workflow.py:63"
+    },
+    {
+      "id": "vote",
+      "type": "serviceTask",
+      "text": "Pick the most common final answer",
+      "lane": 2,
+      "source": "examples/89-self-consistency/src/workflow.py:83"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Tries and voted answer printed",
+      "lane": 0,
+      "source": "examples/89-self-consistency/main.py:40"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "solve"
+    },
+    {
+      "from": "solve",
+      "to": "vote"
+    },
+    {
+      "from": "vote",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample questions held in the code",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

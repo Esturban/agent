@@ -1,0 +1,143 @@
+{
+  "id": "66-smol-agents",
+  "name": "Agent that writes and runs code",
+  "purpose": "Answers to small sums and word counts, worked out by a model that writes Python and runs it, for someone studying the risk of that.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "smolagents CodeAgent",
+      "for": "Lets the model write Python and runs it"
+    },
+    {
+      "name": "OpenAIServerModel",
+      "for": "Connects the agent to the OpenAI model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that writes the code"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the demo",
+      "lane": 0,
+      "source": "examples/66-smol-agents/main.py:20"
+    },
+    {
+      "id": "risk",
+      "type": "serviceTask",
+      "text": "Print an example of risky code, not run",
+      "lane": 1,
+      "source": "examples/66-smol-agents/src/workflow.py:22"
+    },
+    {
+      "id": "try",
+      "type": "serviceTask",
+      "text": "Try a task that needs the os module",
+      "lane": 2,
+      "source": "examples/66-smol-agents/src/workflow.py:33"
+    },
+    {
+      "id": "err",
+      "type": "exclusiveGateway",
+      "text": "Did the run raise an error?",
+      "lane": 1,
+      "source": "examples/66-smol-agents/src/workflow.py:37"
+    },
+    {
+      "id": "res",
+      "type": "serviceTask",
+      "text": "Print the result",
+      "lane": 1,
+      "source": "examples/66-smol-agents/src/workflow.py:36"
+    },
+    {
+      "id": "blk",
+      "type": "serviceTask",
+      "text": "Print it as blocked",
+      "lane": 1,
+      "source": "examples/66-smol-agents/src/workflow.py:38"
+    },
+    {
+      "id": "tasks",
+      "type": "serviceTask",
+      "text": "Solve 3 sample tasks by writing code",
+      "lane": 2,
+      "source": "examples/66-smol-agents/main.py:29"
+    },
+    {
+      "id": "tab",
+      "type": "serviceTask",
+      "text": "Print a table comparing 3 frameworks",
+      "lane": 1,
+      "source": "examples/66-smol-agents/main.py:35"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Task results and table on screen",
+      "lane": 0,
+      "source": "examples/66-smol-agents/main.py:35"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "risk"
+    },
+    {
+      "from": "risk",
+      "to": "try"
+    },
+    {
+      "from": "try",
+      "to": "err"
+    },
+    {
+      "from": "err",
+      "to": "res",
+      "text": "No"
+    },
+    {
+      "from": "err",
+      "to": "blk",
+      "text": "Yes"
+    },
+    {
+      "from": "res",
+      "to": "tasks"
+    },
+    {
+      "from": "blk",
+      "to": "tasks"
+    },
+    {
+      "from": "tasks",
+      "to": "tab"
+    },
+    {
+      "from": "tab",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Python run on this computer",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

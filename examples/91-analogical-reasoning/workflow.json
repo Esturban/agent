@@ -1,0 +1,82 @@
+{
+  "id": "91-analogical-reasoning",
+  "name": "Solve by recalling similar problems",
+  "purpose": "A worked answer to a puzzle, after the model first recalls similar solved problems, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample puzzle",
+      "lane": 0,
+      "source": "examples/91-analogical-reasoning/main.py:16"
+    },
+    {
+      "id": "recall",
+      "type": "serviceTask",
+      "text": "Recall 3 similar problems with solutions",
+      "lane": 2,
+      "source": "examples/91-analogical-reasoning/src/workflow.py:48"
+    },
+    {
+      "id": "solve",
+      "type": "serviceTask",
+      "text": "Solve the puzzle with those as examples",
+      "lane": 2,
+      "source": "examples/91-analogical-reasoning/src/workflow.py:66"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Example preview and answer printed",
+      "lane": 0,
+      "source": "examples/91-analogical-reasoning/main.py:29"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "recall"
+    },
+    {
+      "from": "recall",
+      "to": "solve"
+    },
+    {
+      "from": "solve",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample puzzles held in the code",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

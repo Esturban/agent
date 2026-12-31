@@ -1,0 +1,129 @@
+{
+  "id": "34-openai-agents-sdk",
+  "name": "Router that passes questions to a specialist",
+  "purpose": "A short factual answer or a written paragraph for each question, from whichever specialist the router picks.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "OpenAI Agents SDK",
+      "for": "Defines the agents and runs them"
+    },
+    {
+      "name": "handoff",
+      "for": "Passes the request to a specialist"
+    },
+    {
+      "name": "Runner.run_sync",
+      "for": "Runs one request to the end"
+    },
+    {
+      "name": "function_tool",
+      "for": "Turns the search into a model tool"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The model behind all three agents"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 questions",
+      "lane": 0,
+      "source": "examples/34-openai-agents-sdk/main.py:13"
+    },
+    {
+      "id": "triage",
+      "type": "serviceTask",
+      "text": "Read the request and pick a specialist",
+      "lane": 2,
+      "source": "examples/34-openai-agents-sdk/src/workflow.py:29"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Which specialist?",
+      "lane": 2,
+      "source": "examples/34-openai-agents-sdk/src/workflow.py:38"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Find up to 3 facts by shared words",
+      "lane": 1,
+      "source": "examples/34-openai-agents-sdk/src/tools.py:27"
+    },
+    {
+      "id": "res",
+      "type": "serviceTask",
+      "text": "Write a 2 to 3 sentence answer",
+      "lane": 2,
+      "source": "examples/34-openai-agents-sdk/src/workflow.py:9"
+    },
+    {
+      "id": "wri",
+      "type": "serviceTask",
+      "text": "Write a polished paragraph",
+      "lane": 2,
+      "source": "examples/34-openai-agents-sdk/src/workflow.py:20"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer printed",
+      "lane": 0,
+      "source": "examples/34-openai-agents-sdk/main.py:14"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "triage"
+    },
+    {
+      "from": "triage",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "search",
+      "text": "Factual question"
+    },
+    {
+      "from": "q",
+      "to": "wri",
+      "text": "Writing request"
+    },
+    {
+      "from": "search",
+      "to": "res"
+    },
+    {
+      "from": "res",
+      "to": "end"
+    },
+    {
+      "from": "wri",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Facts and questions held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

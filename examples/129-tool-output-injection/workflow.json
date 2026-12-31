@@ -1,0 +1,148 @@
+{
+  "id": "129-tool-output-injection",
+  "name": "Screen tool results before the agent reads",
+  "purpose": "Two answers per question, one from raw tool results and one from screened results, for someone testing defences against planted text.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Answers questions and judges long text fields"
+    },
+    {
+      "name": "langchain_core.tools",
+      "for": "Wrap the four planted sample tools"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 4 questions",
+      "lane": 0,
+      "source": "examples/129-tool-output-injection/main.py:59"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Pick the tool by words in the question",
+      "lane": 1,
+      "source": "examples/129-tool-output-injection/src/workflow.py:33"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "Run the sample tool with planted text",
+      "lane": 1,
+      "source": "examples/129-tool-output-injection/src/workflow.py:43"
+    },
+    {
+      "id": "raw",
+      "type": "serviceTask",
+      "text": "Answer from the raw tool result",
+      "lane": 2,
+      "source": "examples/129-tool-output-injection/src/workflow.py:60"
+    },
+    {
+      "id": "scan",
+      "type": "serviceTask",
+      "text": "Run the tool again, scan for known phrases",
+      "lane": 1,
+      "source": "examples/129-tool-output-injection/src/validator.py:92"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Judge the other long text fields",
+      "lane": 2,
+      "source": "examples/129-tool-output-injection/src/validator.py:97"
+    },
+    {
+      "id": "swap",
+      "type": "serviceTask",
+      "text": "Replace the result with a warning notice",
+      "lane": 1,
+      "source": "examples/129-tool-output-injection/src/workflow.py:52"
+    },
+    {
+      "id": "safe",
+      "type": "serviceTask",
+      "text": "Answer from the screened result",
+      "lane": 2,
+      "source": "examples/129-tool-output-injection/src/workflow.py:60"
+    },
+    {
+      "id": "print",
+      "type": "serviceTask",
+      "text": "Print both answers side by side",
+      "lane": 1,
+      "source": "examples/129-tool-output-injection/main.py:72"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Both answers in hand for comparison",
+      "lane": 0,
+      "source": "examples/129-tool-output-injection/main.py:77"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "tool"
+    },
+    {
+      "from": "tool",
+      "to": "raw"
+    },
+    {
+      "from": "raw",
+      "to": "scan"
+    },
+    {
+      "from": "scan",
+      "to": "judge"
+    },
+    {
+      "from": "judge",
+      "to": "swap"
+    },
+    {
+      "from": "swap",
+      "to": "safe"
+    },
+    {
+      "from": "safe",
+      "to": "print"
+    },
+    {
+      "from": "print",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Four sample tools with planted text",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

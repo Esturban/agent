@@ -1,0 +1,114 @@
+{
+  "id": "101-swe-agent-code-editing",
+  "name": "Code repair agent with file tools",
+  "purpose": "Edited Python files for a developer, after a model reads, changes and tests a small sample project on its own.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example and the sample tests"
+    },
+    {
+      "name": "LangGraph create_react_agent",
+      "for": "Runs the loop of model and tools"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that picks the tools and edits"
+    },
+    {
+      "name": "subprocess",
+      "for": "Runs the test file"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the repair run",
+      "lane": 0,
+      "source": "examples/101-swe-agent-code-editing/main.py:9"
+    },
+    {
+      "id": "setup",
+      "type": "serviceTask",
+      "text": "Write two sample files with planted errors",
+      "lane": 1,
+      "source": "examples/101-swe-agent-code-editing/src/tools.py:42"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Choose the next action",
+      "lane": 2,
+      "source": "examples/101-swe-agent-code-editing/src/workflow.py:29"
+    },
+    {
+      "id": "ask",
+      "type": "exclusiveGateway",
+      "text": "Did the model ask for a tool?",
+      "lane": 1,
+      "source": "examples/101-swe-agent-code-editing/src/workflow.py:29"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "View a file, edit it or run the tests",
+      "lane": 1,
+      "source": "examples/101-swe-agent-code-editing/src/tools.py:79"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Messages and tool results printed",
+      "lane": 0,
+      "source": "examples/101-swe-agent-code-editing/main.py:23"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "setup"
+    },
+    {
+      "from": "setup",
+      "to": "think"
+    },
+    {
+      "from": "think",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "tool",
+      "text": "Yes"
+    },
+    {
+      "from": "tool",
+      "to": "think"
+    },
+    {
+      "from": "ask",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Files in a temporary folder",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

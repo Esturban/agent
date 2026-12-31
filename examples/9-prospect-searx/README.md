@@ -4,27 +4,32 @@ teaching_ready: true
 # 9-prospect-searx
 
 ## Prerequisites
-**Keys:** `OPENAI_API_KEY` or `OPENROUTER_API_KEY`
+**Keys:** `OPENAI_API_KEY` and `OPENROUTER_API_KEY`
 **Files:** `data/Connections.csv` (LinkedIn export)
 **Services:** SearXNG running in Docker (see setup below)
 
 ```bash
-./examples/9-prospect-searx/run.sh
+python examples/9-prospect-searx/main.py
 ```
 
-Prospect research agent upgraded to **SearXNG** — a self-hosted, privacy-focused, multi-engine search backend. Intelligently selects the best engines per query (LinkedIn profiles → Google/Bing; academic → arXiv/PubMed).
+Prospect research agent upgraded to **SearXNG** — a self-hosted, privacy-focused, multi-engine search backend. The model picks the engines per query from those its prompt offers (company and industry news → Reuters/Bing; tech companies → Google/Bing).
 
-**Keys:** `OPENAI_API_KEY` or `OPENROUTER_API_KEY`
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="For connections made in a date window, a self-hosted search gathers company and industry facts and a model drafts a short outreach message for each." src="workflow.svg">
+</picture>
+
+**Keys:** `OPENAI_API_KEY` and `OPENROUTER_API_KEY`
 **Files:** `data/Connections.csv` (LinkedIn export)
 **Services:** SearXNG in Docker
 **Colab:** ❌ requires a local Docker daemon
 
 ```bash
-# Recommended — auto-starts SearXNG, runs agent, cleans up
-./examples/9-prospect-searx/run.sh
+# Start SearXNG first, then run the agent
+python examples/9-prospect-searx/main.py
 
 # Custom date range or input
-./examples/9-prospect-searx/run.sh --input data/my_connections.csv --since_date 2025-08-01
+python examples/9-prospect-searx/main.py --input data/my_connections.csv --since_date 2025-08-01
 ```
 
 Output is written to `data/aug/Connections_aug_<timestamp>.csv`.
@@ -66,7 +71,7 @@ START
   ↓
 prospect_loop   ← iterates over each row in Connections.csv
   ↓
-  ├─ searxng_search  ← multi-engine search (Google/Bing for profiles, arXiv for academic)
+  ├─ searxng_search  ← multi-engine search (engines picked by the model for each query)
   └─ researcher      ← LLM synthesizes search results into facts + source URLs
   ↓
 copywriter       ← LLM writes personalized outreach message with confidence score

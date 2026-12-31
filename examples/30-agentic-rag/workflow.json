@@ -1,0 +1,156 @@
+{
+  "id": "30-agentic-rag",
+  "name": "Assistant that picks its own tool",
+  "purpose": "An answer to each sample question, using a knowledge base, the web or a calculator as the model chooses.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph create_react_agent",
+      "for": "Loops between the model and its tools"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns text into numbers for searching"
+    },
+    {
+      "name": "Chroma",
+      "for": "The internal knowledge base"
+    },
+    {
+      "name": "DuckDuckGoSearchResults",
+      "for": "Live web search"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Web search"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 questions",
+      "lane": 0,
+      "source": "examples/30-agentic-rag/main.py:20"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Read the question and any tool results",
+      "lane": 2,
+      "source": "examples/30-agentic-rag/src/workflow.py:19"
+    },
+    {
+      "id": "q1",
+      "type": "exclusiveGateway",
+      "text": "Asks for a tool?",
+      "lane": 1,
+      "source": "examples/30-agentic-rag/src/workflow.py:19"
+    },
+    {
+      "id": "q2",
+      "type": "exclusiveGateway",
+      "text": "Which tool?",
+      "lane": 1,
+      "source": "examples/30-agentic-rag/src/workflow.py:19"
+    },
+    {
+      "id": "kb",
+      "type": "serviceTask",
+      "text": "Find 2 texts in the knowledge base",
+      "lane": 1,
+      "source": "examples/30-agentic-rag/src/tools.py:33"
+    },
+    {
+      "id": "web",
+      "type": "serviceTask",
+      "text": "Search the web, up to 4 results",
+      "lane": 3,
+      "source": "examples/30-agentic-rag/src/tools.py:40"
+    },
+    {
+      "id": "calc",
+      "type": "serviceTask",
+      "text": "Work out the sum",
+      "lane": 1,
+      "source": "examples/30-agentic-rag/src/tools.py:47"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer printed",
+      "lane": 0,
+      "source": "examples/30-agentic-rag/main.py:21"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "think"
+    },
+    {
+      "from": "think",
+      "to": "q1"
+    },
+    {
+      "from": "q1",
+      "to": "q2",
+      "text": "Yes"
+    },
+    {
+      "from": "q1",
+      "to": "end",
+      "text": "No"
+    },
+    {
+      "from": "q2",
+      "to": "kb",
+      "text": "Knowledge base"
+    },
+    {
+      "from": "q2",
+      "to": "web",
+      "text": "Web search"
+    },
+    {
+      "from": "q2",
+      "to": "calc",
+      "text": "Calculator"
+    },
+    {
+      "from": "kb",
+      "to": "think"
+    },
+    {
+      "from": "web",
+      "to": "think"
+    },
+    {
+      "from": "calc",
+      "to": "think"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "DuckDuckGo search",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

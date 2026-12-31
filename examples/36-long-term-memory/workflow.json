@@ -1,0 +1,126 @@
+{
+  "id": "36-long-term-memory",
+  "name": "Assistant that remembers facts about you",
+  "purpose": "A reply that uses facts saved from an earlier chat, for someone learning how an assistant can remember between chats.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "LangGraph InMemoryStore",
+      "for": "Keeps the facts while the program runs"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 2 chats",
+      "lane": 0,
+      "source": "examples/36-long-term-memory/main.py:18"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Fetch up to 5 saved facts",
+      "lane": 1,
+      "source": "examples/36-long-term-memory/src/workflow.py:9"
+    },
+    {
+      "id": "reply",
+      "type": "serviceTask",
+      "text": "Reply using those facts",
+      "lane": 2,
+      "source": "examples/36-long-term-memory/src/workflow.py:18"
+    },
+    {
+      "id": "pull",
+      "type": "serviceTask",
+      "text": "Pull 1 to 3 facts from the chat",
+      "lane": 2,
+      "source": "examples/36-long-term-memory/src/workflow.py:29"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Facts readable?",
+      "lane": 1,
+      "source": "examples/36-long-term-memory/src/workflow.py:33"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save the facts",
+      "lane": 1,
+      "source": "examples/36-long-term-memory/src/workflow.py:36"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Recalled facts and reply printed",
+      "lane": 0,
+      "source": "examples/36-long-term-memory/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "reply"
+    },
+    {
+      "from": "reply",
+      "to": "pull"
+    },
+    {
+      "from": "pull",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "save",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "end",
+      "text": "No"
+    },
+    {
+      "from": "save",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample chats held in src/tools.py",
+    "A memory store inside the running program",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

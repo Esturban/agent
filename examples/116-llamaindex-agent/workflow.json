@@ -1,0 +1,163 @@
+{
+  "id": "116-llamaindex-agent",
+  "name": "Question answering across three topic sets",
+  "purpose": "Answers to three questions that draw on science, history and technology notes, for someone learning how an agent picks a source.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "llama-index",
+      "for": "Indexes the notes and runs the agent"
+    },
+    {
+      "name": "ReActAgent",
+      "for": "Loop of think, look up and answer"
+    },
+    {
+      "name": "VectorStoreIndex",
+      "for": "Searches each note set by meaning"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that runs the agent"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/116-llamaindex-agent/main.py:13"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index 9 short notes in 3 topic sets",
+      "lane": 1,
+      "source": "examples/116-llamaindex-agent/src/tools.py:117"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Send the next of 3 questions",
+      "lane": 1,
+      "source": "examples/116-llamaindex-agent/src/workflow.py:67"
+    },
+    {
+      "id": "pick",
+      "type": "exclusiveGateway",
+      "text": "Look up a topic or answer? (8 rounds max)",
+      "lane": 2,
+      "source": "examples/116-llamaindex-agent/src/workflow.py:52"
+    },
+    {
+      "id": "sci",
+      "type": "serviceTask",
+      "text": "Answer from the science notes",
+      "lane": 2,
+      "source": "examples/116-llamaindex-agent/src/tools.py:123"
+    },
+    {
+      "id": "his",
+      "type": "serviceTask",
+      "text": "Answer from the history notes",
+      "lane": 2,
+      "source": "examples/116-llamaindex-agent/src/tools.py:133"
+    },
+    {
+      "id": "tec",
+      "type": "serviceTask",
+      "text": "Answer from the technology notes",
+      "lane": 2,
+      "source": "examples/116-llamaindex-agent/src/tools.py:143"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another question?",
+      "lane": 1,
+      "source": "examples/116-llamaindex-agent/src/workflow.py:66"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Three answers printed, first 500 characters",
+      "lane": 0,
+      "source": "examples/116-llamaindex-agent/main.py:24"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "sci",
+      "text": "Science"
+    },
+    {
+      "from": "pick",
+      "to": "his",
+      "text": "History"
+    },
+    {
+      "from": "pick",
+      "to": "tec",
+      "text": "Technology"
+    },
+    {
+      "from": "pick",
+      "to": "more",
+      "text": "Answer"
+    },
+    {
+      "from": "sci",
+      "to": "pick"
+    },
+    {
+      "from": "his",
+      "to": "pick"
+    },
+    {
+      "from": "tec",
+      "to": "pick"
+    },
+    {
+      "from": "more",
+      "to": "ask",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Notes held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

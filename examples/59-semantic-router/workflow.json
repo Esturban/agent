@@ -1,0 +1,143 @@
+{
+  "id": "59-semantic-router",
+  "name": "Send each question to the right helper",
+  "purpose": "An answer from a coding, billing or general helper, picked by how close the question is to sample questions, for a support desk.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "numpy",
+      "for": "Measures how close two questions are"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with five sample questions",
+      "lane": 0,
+      "source": "examples/59-semantic-router/main.py:11"
+    },
+    {
+      "id": "prep",
+      "type": "serviceTask",
+      "text": "Turn example questions into numbers, once",
+      "lane": 2,
+      "source": "examples/59-semantic-router/src/workflow.py:26"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "For each question, turn it into numbers",
+      "lane": 2,
+      "source": "examples/59-semantic-router/src/workflow.py:29"
+    },
+    {
+      "id": "match",
+      "type": "serviceTask",
+      "text": "Find the closest topic",
+      "lane": 1,
+      "source": "examples/59-semantic-router/src/workflow.py:30"
+    },
+    {
+      "id": "sure",
+      "type": "exclusiveGateway",
+      "text": "Closest score at least 0.6?",
+      "lane": 1,
+      "source": "examples/59-semantic-router/src/tools.py:53"
+    },
+    {
+      "id": "spec",
+      "type": "serviceTask",
+      "text": "Answer as that topic's helper",
+      "lane": 2,
+      "source": "examples/59-semantic-router/src/workflow.py:35"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Answer as the general helper",
+      "lane": 2,
+      "source": "examples/59-semantic-router/src/workflow.py:35"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print topic, scores and answer",
+      "lane": 1,
+      "source": "examples/59-semantic-router/main.py:16"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/59-semantic-router/main.py:17"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "prep"
+    },
+    {
+      "from": "prep",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "match"
+    },
+    {
+      "from": "match",
+      "to": "sure"
+    },
+    {
+      "from": "sure",
+      "to": "spec",
+      "text": "Yes"
+    },
+    {
+      "from": "sure",
+      "to": "gen",
+      "text": "No"
+    },
+    {
+      "from": "spec",
+      "to": "show"
+    },
+    {
+      "from": "gen",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Example questions held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

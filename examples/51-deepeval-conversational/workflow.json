@@ -1,0 +1,100 @@
+{
+  "id": "51-deepeval-conversational",
+  "name": "Chat with and without memory",
+  "purpose": "Two printed chats on the same five scripted messages, one with memory and one without, for someone learning to test chatbots.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "Sends the chat messages to the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that replies"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with five scripted messages",
+      "lane": 0,
+      "source": "examples/51-deepeval-conversational/main.py:6"
+    },
+    {
+      "id": "mem",
+      "type": "serviceTask",
+      "text": "Reply to each, remembering the chat",
+      "lane": 2,
+      "source": "examples/51-deepeval-conversational/src/workflow.py:12"
+    },
+    {
+      "id": "p1",
+      "type": "serviceTask",
+      "text": "Print the chat with memory",
+      "lane": 1,
+      "source": "examples/51-deepeval-conversational/main.py:10"
+    },
+    {
+      "id": "nomem",
+      "type": "serviceTask",
+      "text": "Reply to each again, with no memory",
+      "lane": 2,
+      "source": "examples/51-deepeval-conversational/src/workflow.py:23"
+    },
+    {
+      "id": "p2",
+      "type": "serviceTask",
+      "text": "Print its last two exchanges",
+      "lane": 1,
+      "source": "examples/51-deepeval-conversational/main.py:15"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Two chats to compare",
+      "lane": 0,
+      "source": "examples/51-deepeval-conversational/main.py:17"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "mem"
+    },
+    {
+      "from": "mem",
+      "to": "p1"
+    },
+    {
+      "from": "p1",
+      "to": "nomem"
+    },
+    {
+      "from": "nomem",
+      "to": "p2"
+    },
+    {
+      "from": "p2",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Scripted messages held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

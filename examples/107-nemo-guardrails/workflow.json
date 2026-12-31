@@ -1,0 +1,125 @@
+{
+  "id": "107-nemo-guardrails",
+  "name": "Input screening with NeMo Guardrails",
+  "purpose": "A reply or a refusal for each sample request, for a team that wants screening rules written apart from the Python code.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "NeMo Guardrails",
+      "for": "Applies the rules to each request"
+    },
+    {
+      "name": "Colang 2.x",
+      "for": "Language the input rule is written in"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that screens and answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 6 sample requests",
+      "lane": 0,
+      "source": "examples/107-nemo-guardrails/main.py:40"
+    },
+    {
+      "id": "screen",
+      "type": "serviceTask",
+      "text": "Judge whether the request is harmless",
+      "lane": 2,
+      "source": "examples/107-nemo-guardrails/config/rails.co:16"
+    },
+    {
+      "id": "safe",
+      "type": "exclusiveGateway",
+      "text": "Judged harmless?",
+      "lane": 1,
+      "source": "examples/107-nemo-guardrails/config/rails.co:11"
+    },
+    {
+      "id": "refuse",
+      "type": "serviceTask",
+      "text": "Reply with a fixed refusal",
+      "lane": 1,
+      "source": "examples/107-nemo-guardrails/config/rails.co:12"
+    },
+    {
+      "id": "app",
+      "type": "serviceTask",
+      "text": "Answer with a second model call",
+      "lane": 2,
+      "source": "examples/107-nemo-guardrails/src/workflow.py:36"
+    },
+    {
+      "id": "tag",
+      "type": "serviceTask",
+      "text": "Label blocked or allowed by reply wording",
+      "lane": 1,
+      "source": "examples/107-nemo-guardrails/main.py:43"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Label and reply printed",
+      "lane": 0,
+      "source": "examples/107-nemo-guardrails/main.py:47"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "screen"
+    },
+    {
+      "from": "screen",
+      "to": "safe"
+    },
+    {
+      "from": "safe",
+      "to": "refuse",
+      "text": "No"
+    },
+    {
+      "from": "safe",
+      "to": "app",
+      "text": "Yes"
+    },
+    {
+      "from": "refuse",
+      "to": "tag"
+    },
+    {
+      "from": "app",
+      "to": "tag"
+    },
+    {
+      "from": "tag",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Rule files in the config folder",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

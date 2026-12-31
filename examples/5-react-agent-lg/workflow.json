@@ -1,0 +1,165 @@
+{
+  "id": "5-react-agent-lg",
+  "name": "Summarise a document with a critic",
+  "purpose": "A short summary of a product document, redrafted after a model reviews it, printed for the person running it.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Loops between writer and reviewer"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "Writes the summary and reviews it"
+    },
+    {
+      "name": "PyPDFLoader",
+      "for": "Reads the product PDF"
+    },
+    {
+      "name": "MemorySaver",
+      "for": "Remembers the conversation"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a product PDF",
+      "lane": 0,
+      "source": "examples/5-react-agent-lg/main.py:117"
+    },
+    {
+      "id": "pic",
+      "type": "serviceTask",
+      "text": "Save a picture of the flow",
+      "lane": 1,
+      "source": "examples/5-react-agent-lg/main.py:112"
+    },
+    {
+      "id": "page",
+      "type": "serviceTask",
+      "text": "Take the text of the first page",
+      "lane": 1,
+      "source": "examples/5-react-agent-lg/main.py:121"
+    },
+    {
+      "id": "next",
+      "type": "serviceTask",
+      "text": "Send the page or a change request",
+      "lane": 1,
+      "source": "examples/5-react-agent-lg/main.py:147"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write or revise a short summary",
+      "lane": 2,
+      "source": "examples/5-react-agent-lg/main.py:70"
+    },
+    {
+      "id": "full",
+      "type": "exclusiveGateway",
+      "text": "More than 4 messages in the chat?",
+      "lane": 1,
+      "source": "examples/5-react-agent-lg/main.py:96"
+    },
+    {
+      "id": "review",
+      "type": "serviceTask",
+      "text": "Review it and suggest changes",
+      "lane": 2,
+      "source": "examples/5-react-agent-lg/main.py:83"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the latest summary",
+      "lane": 1,
+      "source": "examples/5-react-agent-lg/main.py:149"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Any requests left? (scripted)",
+      "lane": 1,
+      "source": "examples/5-react-agent-lg/main.py:142"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Summaries printed on screen",
+      "lane": 0,
+      "source": "examples/5-react-agent-lg/main.py:149"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pic"
+    },
+    {
+      "from": "pic",
+      "to": "page"
+    },
+    {
+      "from": "page",
+      "to": "next"
+    },
+    {
+      "from": "next",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "full"
+    },
+    {
+      "from": "full",
+      "to": "review",
+      "text": "No"
+    },
+    {
+      "from": "review",
+      "to": "write"
+    },
+    {
+      "from": "full",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "next",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Product specification PDF",
+    "A graph picture saved in assets"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "The product PDF in data/product"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,149 @@
+{
+  "id": "67-mem0-memory",
+  "name": "Memory across two chats",
+  "purpose": "Answers about a user's preferences from facts saved in an earlier chat, for someone studying agent memory.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Mem0 Memory",
+      "for": "Picks out facts, saves and searches them"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that answers the questions"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Mem0 memory"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a sample first chat",
+      "lane": 0,
+      "source": "examples/67-mem0-memory/main.py:18"
+    },
+    {
+      "id": "r1",
+      "type": "serviceTask",
+      "text": "Search memory for an opening request",
+      "lane": 3,
+      "source": "examples/67-mem0-memory/src/workflow.py:21"
+    },
+    {
+      "id": "a1",
+      "type": "serviceTask",
+      "text": "Write a reply, which is not printed",
+      "lane": 2,
+      "source": "examples/67-mem0-memory/src/workflow.py:35"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Pick out facts from the chat and save them",
+      "lane": 3,
+      "source": "examples/67-mem0-memory/src/workflow.py:41"
+    },
+    {
+      "id": "dump",
+      "type": "serviceTask",
+      "text": "Print every saved fact",
+      "lane": 1,
+      "source": "examples/67-mem0-memory/main.py:30"
+    },
+    {
+      "id": "r2",
+      "type": "serviceTask",
+      "text": "Search memory for the next of 3 questions",
+      "lane": 3,
+      "source": "examples/67-mem0-memory/src/workflow.py:21"
+    },
+    {
+      "id": "a2",
+      "type": "serviceTask",
+      "text": "Answer from the facts found",
+      "lane": 2,
+      "source": "examples/67-mem0-memory/src/workflow.py:35"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another question?",
+      "lane": 1,
+      "source": "examples/67-mem0-memory/main.py:34"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Saved facts and 3 answers on screen",
+      "lane": 0,
+      "source": "examples/67-mem0-memory/main.py:43"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "r1"
+    },
+    {
+      "from": "r1",
+      "to": "a1"
+    },
+    {
+      "from": "a1",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "dump"
+    },
+    {
+      "from": "dump",
+      "to": "r2"
+    },
+    {
+      "from": "r2",
+      "to": "a2"
+    },
+    {
+      "from": "a2",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "r2",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Mem0 memory store",
+    "Sample chat held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

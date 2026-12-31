@@ -1,0 +1,126 @@
+{
+  "id": "122-eval-ci-pipeline",
+  "name": "Pass or fail check on model answers",
+  "purpose": "A PASS or FAIL mark for a model that answers from given text and for a deliberately bad one, for a developer adding quality checks to a build.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "openai",
+      "for": "Calls the model being tested"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    },
+    {
+      "name": "pytest",
+      "for": "Runs the pass and fail assertions in the test file"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/122-eval-ci-pipeline/main.py:17"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load 10 questions with source text",
+      "lane": 1,
+      "source": "examples/122-eval-ci-pipeline/src/workflow.py:60"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer each from its source text",
+      "lane": 2,
+      "source": "examples/122-eval-ci-pipeline/src/tools.py:76"
+    },
+    {
+      "id": "s1",
+      "type": "serviceTask",
+      "text": "Score by shared words, pass at 0.5 or more",
+      "lane": 1,
+      "source": "examples/122-eval-ci-pipeline/src/workflow.py:41"
+    },
+    {
+      "id": "bad",
+      "type": "serviceTask",
+      "text": "Give a fixed I do not know to each",
+      "lane": 1,
+      "source": "examples/122-eval-ci-pipeline/src/tools.py:91"
+    },
+    {
+      "id": "s2",
+      "type": "serviceTask",
+      "text": "Score these the same way",
+      "lane": 1,
+      "source": "examples/122-eval-ci-pipeline/src/workflow.py:64"
+    },
+    {
+      "id": "ex",
+      "type": "serviceTask",
+      "text": "Print a sample test using DeepEval",
+      "lane": 1,
+      "source": "examples/122-eval-ci-pipeline/src/workflow.py:68"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Two scores with PASS or FAIL on screen",
+      "lane": 0,
+      "source": "examples/122-eval-ci-pipeline/main.py:21"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "s1"
+    },
+    {
+      "from": "s1",
+      "to": "bad"
+    },
+    {
+      "from": "bad",
+      "to": "s2"
+    },
+    {
+      "from": "s2",
+      "to": "ex"
+    },
+    {
+      "from": "ex",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "10 questions held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

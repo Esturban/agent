@@ -1,0 +1,84 @@
+{
+  "id": "139-doc-vision-agent",
+  "name": "Document vision reader",
+  "purpose": "A setup for pulling chosen fields out of each PDF page with a vision model, for developers building document readers.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "pypdfium2",
+      "for": "Opens the PDF and counts its pages"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "Model set up to read the page pictures"
+    },
+    {
+      "name": "OpenAI API",
+      "for": "Client created at the start"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a sample PDF and 4 wanted fields",
+      "lane": 0,
+      "source": "examples/139-doc-vision-agent/main.py:24"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Download the sample PDF",
+      "lane": 1,
+      "source": "examples/139-doc-vision-agent/src/workflow.py:14"
+    },
+    {
+      "id": "count",
+      "type": "serviceTask",
+      "text": "Count its pages",
+      "lane": 1,
+      "source": "examples/139-doc-vision-agent/src/workflow.py:17"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Run stops before a page is read",
+      "lane": 0,
+      "source": "examples/139-doc-vision-agent/src/workflow.py:23"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "count"
+    },
+    {
+      "from": "count",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample PDF on the web"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "LangGraph 0.2 to 0.5"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

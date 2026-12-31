@@ -1,0 +1,143 @@
+{
+  "id": "85-agno-agent",
+  "name": "Agno knowledge agent",
+  "purpose": "A reply to each of four tasks from an agent that can look up, add and list facts, for someone comparing frameworks.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "Agno Agent",
+      "for": "Runs the model and tool loop"
+    },
+    {
+      "name": "OpenAIChat",
+      "for": "Agno class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 4 tasks",
+      "lane": 0,
+      "source": "examples/85-agno-agent/main.py:15"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Read the task or the tool result",
+      "lane": 2,
+      "source": "examples/85-agno-agent/src/workflow.py:40"
+    },
+    {
+      "id": "tool",
+      "type": "exclusiveGateway",
+      "text": "What does the model ask for?",
+      "lane": 2,
+      "source": "examples/85-agno-agent/src/workflow.py:34"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Look up a topic",
+      "lane": 1,
+      "source": "examples/85-agno-agent/src/tools.py:29"
+    },
+    {
+      "id": "add",
+      "type": "serviceTask",
+      "text": "Add a new fact to the table",
+      "lane": 1,
+      "source": "examples/85-agno-agent/src/tools.py:48"
+    },
+    {
+      "id": "list",
+      "type": "serviceTask",
+      "text": "List the topics",
+      "lane": 1,
+      "source": "examples/85-agno-agent/src/tools.py:58"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the reply",
+      "lane": 1,
+      "source": "examples/85-agno-agent/main.py:18"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Reply on screen",
+      "lane": 0,
+      "source": "examples/85-agno-agent/main.py:18"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "tool"
+    },
+    {
+      "from": "tool",
+      "to": "search",
+      "text": "A lookup"
+    },
+    {
+      "from": "tool",
+      "to": "add",
+      "text": "Store a fact"
+    },
+    {
+      "from": "tool",
+      "to": "list",
+      "text": "The topic list"
+    },
+    {
+      "from": "tool",
+      "to": "show",
+      "text": "Final reply"
+    },
+    {
+      "from": "search",
+      "to": "ask"
+    },
+    {
+      "from": "add",
+      "to": "ask"
+    },
+    {
+      "from": "list",
+      "to": "ask"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Fact table held in memory",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "agno installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

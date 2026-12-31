@@ -1,0 +1,161 @@
+{
+  "id": "44-mcp-client-agent",
+  "name": "Tool-picking client",
+  "purpose": "An answer to a question about weather, a tip or the time, using one tool picked by a model, for a developer learning tool discovery.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "MockMCPServer",
+      "for": "Stand-in tool server inside the script"
+    },
+    {
+      "name": "wttr.in",
+      "for": "Gives the weather"
+    },
+    {
+      "name": "Open-Meteo geocoding",
+      "for": "Finds a city's time zone"
+    },
+    {
+      "name": "World Time API",
+      "for": "Gives the current time"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/44-mcp-client-agent/main.py:10"
+    },
+    {
+      "id": "list",
+      "type": "serviceTask",
+      "text": "List the tools the stand-in server offers",
+      "lane": 1,
+      "source": "examples/44-mcp-client-agent/src/workflow.py:24"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Pick a tool and its inputs",
+      "lane": 2,
+      "source": "examples/44-mcp-client-agent/src/workflow.py:27"
+    },
+    {
+      "id": "any",
+      "type": "exclusiveGateway",
+      "text": "Was a tool picked?",
+      "lane": 1,
+      "source": "examples/44-mcp-client-agent/src/workflow.py:44"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run the chosen tool",
+      "lane": 1,
+      "source": "examples/44-mcp-client-agent/src/workflow.py:46"
+    },
+    {
+      "id": "none",
+      "type": "serviceTask",
+      "text": "Note that no tool was selected",
+      "lane": 1,
+      "source": "examples/44-mcp-client-agent/src/workflow.py:45"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Write the final answer",
+      "lane": 2,
+      "source": "examples/44-mcp-client-agent/src/workflow.py:55"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the tool result and answer",
+      "lane": 1,
+      "source": "examples/44-mcp-client-agent/main.py:22"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer to the question on screen",
+      "lane": 0,
+      "source": "examples/44-mcp-client-agent/main.py:23"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "list"
+    },
+    {
+      "from": "list",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "any"
+    },
+    {
+      "from": "any",
+      "to": "run",
+      "text": "Yes"
+    },
+    {
+      "from": "any",
+      "to": "none",
+      "text": "No"
+    },
+    {
+      "from": "run",
+      "to": "ans"
+    },
+    {
+      "from": "none",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "wttr.in weather service",
+    "Open-Meteo and World Time API",
+    "Sample questions in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

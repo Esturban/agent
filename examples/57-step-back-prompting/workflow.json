@@ -1,0 +1,104 @@
+{
+  "id": "57-step-back-prompting",
+  "name": "Ask a broader question first",
+  "purpose": "An answer to each narrow question, using background found by searching a broader version of it, for someone learning search.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores text for search by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per sample question",
+      "lane": 0,
+      "source": "examples/57-step-back-prompting/main.py:11"
+    },
+    {
+      "id": "wide",
+      "type": "serviceTask",
+      "text": "Rewrite it as a broader question",
+      "lane": 2,
+      "source": "examples/57-step-back-prompting/src/workflow.py:23"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find three facts for the broad question",
+      "lane": 1,
+      "source": "examples/57-step-back-prompting/src/workflow.py:26"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the first question from those facts",
+      "lane": 2,
+      "source": "examples/57-step-back-prompting/src/workflow.py:36"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print both questions and the answer",
+      "lane": 1,
+      "source": "examples/57-step-back-prompting/main.py:17"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/57-step-back-prompting/main.py:19"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "wide"
+    },
+    {
+      "from": "wide",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample facts held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

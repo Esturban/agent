@@ -1,0 +1,156 @@
+{
+  "id": "94-zep-memory-server",
+  "name": "Agent memory kept in Zep",
+  "purpose": "Answers to follow-up questions that can draw on an earlier chat, for someone adding stored memory to an assistant.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "zep-cloud",
+      "for": "Stores the chat and returns a memory summary"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Zep Cloud"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start",
+      "lane": 0,
+      "source": "examples/94-zep-memory-server/main.py:41"
+    },
+    {
+      "id": "seed",
+      "type": "serviceTask",
+      "text": "Load a sample past chat into memory",
+      "lane": 3,
+      "source": "examples/94-zep-memory-server/main.py:37"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Fetch memory for the next sample question",
+      "lane": 3,
+      "source": "examples/94-zep-memory-server/src/workflow.py:54"
+    },
+    {
+      "id": "has",
+      "type": "exclusiveGateway",
+      "text": "Any memory returned?",
+      "lane": 1,
+      "source": "examples/94-zep-memory-server/src/workflow.py:64"
+    },
+    {
+      "id": "with",
+      "type": "serviceTask",
+      "text": "Answer using the memory",
+      "lane": 2,
+      "source": "examples/94-zep-memory-server/src/workflow.py:69"
+    },
+    {
+      "id": "without",
+      "type": "serviceTask",
+      "text": "Answer from the question alone",
+      "lane": 2,
+      "source": "examples/94-zep-memory-server/src/workflow.py:69"
+    },
+    {
+      "id": "save",
+      "type": "serviceTask",
+      "text": "Save the question and answer",
+      "lane": 3,
+      "source": "examples/94-zep-memory-server/src/workflow.py:85"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another of the 3 questions?",
+      "lane": 1,
+      "source": "examples/94-zep-memory-server/main.py:56"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Memory preview and answers printed",
+      "lane": 0,
+      "source": "examples/94-zep-memory-server/main.py:74"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "seed"
+    },
+    {
+      "from": "seed",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "has"
+    },
+    {
+      "from": "has",
+      "to": "with",
+      "text": "Yes"
+    },
+    {
+      "from": "has",
+      "to": "without",
+      "text": "No"
+    },
+    {
+      "from": "with",
+      "to": "save"
+    },
+    {
+      "from": "without",
+      "to": "save"
+    },
+    {
+      "from": "save",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "load",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "Sample chat and questions held in the code",
+    "Zep Cloud",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "A Zep API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

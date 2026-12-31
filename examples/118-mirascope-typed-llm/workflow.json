@@ -1,0 +1,110 @@
+{
+  "id": "118-mirascope-typed-llm",
+  "name": "Same meeting summary from two providers",
+  "purpose": "Two structured summaries of one meeting, side by side, for a developer comparing model providers.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "mirascope",
+      "for": "Turns a decorated function into a typed model call"
+    },
+    {
+      "name": "pydantic",
+      "for": "Defines the summary fields"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "OpenAI model for the first summary"
+    },
+    {
+      "name": "claude-haiku-4-5",
+      "for": "Anthropic model for the second summary"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/118-mirascope-typed-llm/main.py:12"
+    },
+    {
+      "id": "oai",
+      "type": "serviceTask",
+      "text": "Summarize the meeting with OpenAI",
+      "lane": 2,
+      "source": "examples/118-mirascope-typed-llm/src/workflow.py:31"
+    },
+    {
+      "id": "ant",
+      "type": "serviceTask",
+      "text": "Summarize the same meeting with Anthropic",
+      "lane": 2,
+      "source": "examples/118-mirascope-typed-llm/src/workflow.py:34"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print both summaries",
+      "lane": 1,
+      "source": "examples/118-mirascope-typed-llm/main.py:19"
+    },
+    {
+      "id": "cmp",
+      "type": "serviceTask",
+      "text": "Line the two up side by side",
+      "lane": 1,
+      "source": "examples/118-mirascope-typed-llm/main.py:39"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Both summaries and comparison on screen",
+      "lane": 0,
+      "source": "examples/118-mirascope-typed-llm/main.py:41"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "oai"
+    },
+    {
+      "from": "oai",
+      "to": "ant"
+    },
+    {
+      "from": "ant",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "cmp"
+    },
+    {
+      "from": "cmp",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Anthropic API",
+    "Sample transcript held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "An Anthropic API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

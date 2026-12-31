@@ -1,0 +1,108 @@
+{
+  "id": "56-contextual-compression",
+  "name": "Drop passages that do not help",
+  "purpose": "An answer to each sample question, written from the fetched passages a model judged relevant, for someone learning to trim search results.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores text for search by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "LLMChainFilter",
+      "for": "Asks the model which passages help"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per sample question",
+      "lane": 0,
+      "source": "examples/56-contextual-compression/main.py:11"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Fetch the eight closest passages",
+      "lane": 1,
+      "source": "examples/56-contextual-compression/src/workflow.py:30"
+    },
+    {
+      "id": "filter",
+      "type": "serviceTask",
+      "text": "Fetch eight again and keep relevant ones",
+      "lane": 2,
+      "source": "examples/56-contextual-compression/src/workflow.py:34"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer from the kept passages",
+      "lane": 2,
+      "source": "examples/56-contextual-compression/src/workflow.py:40"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print how many were dropped and the answer",
+      "lane": 1,
+      "source": "examples/56-contextual-compression/main.py:18"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/56-contextual-compression/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "filter"
+    },
+    {
+      "from": "filter",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample passages held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

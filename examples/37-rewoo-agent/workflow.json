@@ -1,0 +1,121 @@
+{
+  "id": "37-rewoo-agent",
+  "name": "Plan all steps before doing any",
+  "purpose": "A written answer to a task, built from a plan made in full before any step runs, for someone learning that method.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 2 tasks",
+      "lane": 0,
+      "source": "examples/37-rewoo-agent/main.py:12"
+    },
+    {
+      "id": "plan",
+      "type": "serviceTask",
+      "text": "Write the whole plan of steps",
+      "lane": 2,
+      "source": "examples/37-rewoo-agent/src/workflow.py:11"
+    },
+    {
+      "id": "q",
+      "type": "exclusiveGateway",
+      "text": "Plan readable?",
+      "lane": 1,
+      "source": "examples/37-rewoo-agent/src/workflow.py:17"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run each step in turn with the model",
+      "lane": 2,
+      "source": "examples/37-rewoo-agent/src/workflow.py:37"
+    },
+    {
+      "id": "none",
+      "type": "serviceTask",
+      "text": "Carry on with an empty plan",
+      "lane": 1,
+      "source": "examples/37-rewoo-agent/src/workflow.py:19"
+    },
+    {
+      "id": "solve",
+      "type": "serviceTask",
+      "text": "Write the answer from the step results",
+      "lane": 2,
+      "source": "examples/37-rewoo-agent/src/workflow.py:47"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result names and final answer printed",
+      "lane": 0,
+      "source": "examples/37-rewoo-agent/main.py:14"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "plan"
+    },
+    {
+      "from": "plan",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "run",
+      "text": "Yes"
+    },
+    {
+      "from": "q",
+      "to": "none",
+      "text": "No"
+    },
+    {
+      "from": "run",
+      "to": "solve"
+    },
+    {
+      "from": "none",
+      "to": "solve"
+    },
+    {
+      "from": "solve",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample tasks held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

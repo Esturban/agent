@@ -1,0 +1,187 @@
+{
+  "id": "7-redis-rag",
+  "name": "Answer from blog posts, checking relevance",
+  "purpose": "A printed answer to one fixed question about three technical blog posts, for the person running it, after checking the passages fit.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps and the retry loop"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "Asks, grades, rewrites and answers"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns text into searchable numbers"
+    },
+    {
+      "name": "RedisVectorStore",
+      "for": "Stores and searches the passages"
+    },
+    {
+      "name": "WebBaseLoader",
+      "for": "Fetches the three blog posts"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of the grade"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Redis"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a fixed question",
+      "lane": 0,
+      "source": "examples/7-redis-rag/main.py:27"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Fetch three blog posts and cut them up",
+      "lane": 1,
+      "source": "examples/7-redis-rag/src/tools.py:31"
+    },
+    {
+      "id": "store",
+      "type": "serviceTask",
+      "text": "Store the pieces for searching",
+      "lane": 3,
+      "source": "examples/7-redis-rag/src/tools.py:44"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Model reads the question",
+      "lane": 2,
+      "source": "examples/7-redis-rag/src/nodes.py:84"
+    },
+    {
+      "id": "want",
+      "type": "exclusiveGateway",
+      "text": "Does the model ask for a search?",
+      "lane": 1,
+      "source": "examples/7-redis-rag/src/workflow.py:35"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find the closest passages",
+      "lane": 3,
+      "source": "examples/7-redis-rag/src/workflow.py:21"
+    },
+    {
+      "id": "grade",
+      "type": "serviceTask",
+      "text": "Grade the passages, yes or no",
+      "lane": 2,
+      "source": "examples/7-redis-rag/src/nodes.py:56"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Graded relevant?",
+      "lane": 1,
+      "source": "examples/7-redis-rag/src/nodes.py:60"
+    },
+    {
+      "id": "rewrite",
+      "type": "serviceTask",
+      "text": "Rewrite the question",
+      "lane": 2,
+      "source": "examples/7-redis-rag/src/nodes.py:118"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer in three sentences at most",
+      "lane": 2,
+      "source": "examples/7-redis-rag/src/nodes.py:158"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer printed on screen",
+      "lane": 0,
+      "source": "examples/7-redis-rag/main.py:38"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "store"
+    },
+    {
+      "from": "store",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "want"
+    },
+    {
+      "from": "want",
+      "to": "find",
+      "text": "Yes"
+    },
+    {
+      "from": "want",
+      "to": "end",
+      "text": "No"
+    },
+    {
+      "from": "find",
+      "to": "grade"
+    },
+    {
+      "from": "grade",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "answer",
+      "text": "Yes"
+    },
+    {
+      "from": "ok",
+      "to": "rewrite",
+      "text": "No"
+    },
+    {
+      "from": "rewrite",
+      "to": "ask"
+    },
+    {
+      "from": "answer",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Redis server",
+    "Three blog posts on the web",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "A running Redis server",
+    "Internet access"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -1,0 +1,114 @@
+{
+  "id": "20-code-interpreter",
+  "name": "Write, run and fix code",
+  "purpose": "A Python script and its printed output for each sample coding task, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Wires the steps and the branches"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "subprocess",
+      "for": "Runs the written code with a 10-second limit"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 sample tasks",
+      "lane": 0,
+      "source": "examples/20-code-interpreter/main.py:12"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write the code, or fix the last error",
+      "lane": 2,
+      "source": "examples/20-code-interpreter/src/workflow.py:35"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run the code, stop after 10 seconds",
+      "lane": 1,
+      "source": "examples/20-code-interpreter/src/tools.py:17"
+    },
+    {
+      "id": "done",
+      "type": "exclusiveGateway",
+      "text": "Ran clean, or 3 tries used?",
+      "lane": 1,
+      "source": "examples/20-code-interpreter/src/workflow.py:50"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print status, output, errors and code",
+      "lane": 1,
+      "source": "examples/20-code-interpreter/main.py:25"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Script and result on screen",
+      "lane": 0,
+      "source": "examples/20-code-interpreter/main.py:30"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "done"
+    },
+    {
+      "from": "done",
+      "to": "write",
+      "text": "no"
+    },
+    {
+      "from": "done",
+      "to": "show",
+      "text": "yes"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Python processes on this computer",
+    "Sample tasks in src/tools.py"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

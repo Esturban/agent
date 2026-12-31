@@ -1,0 +1,119 @@
+{
+  "id": "117-instructor-extraction",
+  "name": "Typed data pulled from free text",
+  "purpose": "Checked, structured fields from a meeting transcript, a product review and a written address, for a developer who needs data rather than prose.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "instructor",
+      "for": "Returns checked fields and asks again on errors"
+    },
+    {
+      "name": "pydantic",
+      "for": "Defines the fields and their checks"
+    },
+    {
+      "name": "OpenAI",
+      "for": "Client that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads the text"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the run",
+      "lane": 0,
+      "source": "examples/117-instructor-extraction/main.py:12"
+    },
+    {
+      "id": "notes",
+      "type": "serviceTask",
+      "text": "Meeting fields, checked, retry limit 3",
+      "lane": 2,
+      "source": "examples/117-instructor-extraction/src/tools.py:118"
+    },
+    {
+      "id": "review",
+      "type": "serviceTask",
+      "text": "Review fields, checked, retry limit 3",
+      "lane": 2,
+      "source": "examples/117-instructor-extraction/src/tools.py:140"
+    },
+    {
+      "id": "addr",
+      "type": "serviceTask",
+      "text": "Address fields, checked, retry limit 3",
+      "lane": 2,
+      "source": "examples/117-instructor-extraction/src/tools.py:162"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the fields from all 3 texts",
+      "lane": 1,
+      "source": "examples/117-instructor-extraction/main.py:18"
+    },
+    {
+      "id": "demo",
+      "type": "serviceTask",
+      "text": "Read a second address the same way",
+      "lane": 2,
+      "source": "examples/117-instructor-extraction/src/workflow.py:71"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Structured results on screen",
+      "lane": 0,
+      "source": "examples/117-instructor-extraction/main.py:46"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "notes"
+    },
+    {
+      "from": "notes",
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "to": "addr"
+    },
+    {
+      "from": "addr",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "demo"
+    },
+    {
+      "from": "demo",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample texts held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

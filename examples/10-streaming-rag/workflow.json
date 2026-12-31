@@ -1,0 +1,112 @@
+{
+  "id": "10-streaming-rag",
+  "name": "Watch a question answered step by step",
+  "purpose": "A printed answer about Python lists from five built-in notes, with each step shown as it finishes, for the person running it.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps and streams updates"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "Writes the answer"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns text into searchable numbers"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the search index in memory"
+    },
+    {
+      "name": "RecursiveCharacterTextSplitter",
+      "for": "Cuts the notes into pieces"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a fixed Python question",
+      "lane": 0,
+      "source": "examples/10-streaming-rag/main.py:9"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index five built-in notes",
+      "lane": 1,
+      "source": "examples/10-streaming-rag/src/workflow.py:21"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find the 3 closest pieces",
+      "lane": 1,
+      "source": "examples/10-streaming-rag/src/workflow.py:33"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer from those pieces only",
+      "lane": 2,
+      "source": "examples/10-streaming-rag/src/workflow.py:44"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print each step as it finishes",
+      "lane": 1,
+      "source": "examples/10-streaming-rag/main.py:17"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer printed on screen",
+      "lane": 0,
+      "source": "examples/10-streaming-rag/main.py:27"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "answer"
+    },
+    {
+      "from": "answer",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Five notes written into the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

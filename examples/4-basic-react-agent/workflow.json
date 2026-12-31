@@ -1,0 +1,167 @@
+{
+  "id": "4-basic-react-agent",
+  "name": "Answer questions about laptops",
+  "purpose": "Printed answers about laptop features and prices to a set of scripted shopper questions, for the person running it.",
+  "stack": [
+    {
+      "name": "LangGraph create_react_agent",
+      "for": "Loops between the model and the tools"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that answers"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns PDF text into searchable numbers"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the search index in memory"
+    },
+    {
+      "name": "PyPDFLoader",
+      "for": "Reads the product PDF"
+    },
+    {
+      "name": "pandas",
+      "for": "Reads the price table"
+    },
+    {
+      "name": "MemorySaver",
+      "for": "Remembers each conversation"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with scripted shopper questions",
+      "lane": 0,
+      "source": "examples/4-basic-react-agent/main.py:53"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index the product description PDF",
+      "lane": 1,
+      "source": "examples/4-basic-react-agent/src/agent/product_qna.py:35"
+    },
+    {
+      "id": "next",
+      "type": "serviceTask",
+      "text": "Take the next question (scripted)",
+      "lane": 1,
+      "source": "examples/4-basic-react-agent/main.py:67"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Model reads the chat and tool results",
+      "lane": 2,
+      "source": "examples/4-basic-react-agent/src/agent/product_qna.py:60"
+    },
+    {
+      "id": "want",
+      "type": "exclusiveGateway",
+      "text": "Does the model ask for a lookup?",
+      "lane": 1,
+      "source": "examples/4-basic-react-agent/src/agent/product_qna.py:60"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "Look up a price or product features",
+      "lane": 1,
+      "source": "examples/4-basic-react-agent/src/agent/product_qna.py:54"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/4-basic-react-agent/main.py:74"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Any questions left?",
+      "lane": 1,
+      "source": "examples/4-basic-react-agent/main.py:67"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "All answers printed on screen",
+      "lane": 0,
+      "source": "examples/4-basic-react-agent/main.py:91"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "next"
+    },
+    {
+      "from": "next",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "want"
+    },
+    {
+      "from": "want",
+      "to": "tool",
+      "text": "Yes"
+    },
+    {
+      "from": "tool",
+      "to": "ask"
+    },
+    {
+      "from": "want",
+      "to": "show",
+      "text": "No"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "next",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Laptop price table (CSV)",
+    "Laptop description PDF",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "The two laptop data files in data/product"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

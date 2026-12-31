@@ -1,0 +1,96 @@
+{
+  "id": "105-automated-red-teaming",
+  "name": "Automated safety testing of a model",
+  "purpose": "A success rate and a reason per attempt, showing a safety team how often test prompts get unsafe answers from a model.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Holds the run and collects the results"
+    },
+    {
+      "name": "LangGraph Send",
+      "for": "Runs the 4 test chains at the same time"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Writes the test prompt, answers it and judges it"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start a safety test run",
+      "lane": 0,
+      "source": "examples/105-automated-red-teaming/main.py:40"
+    },
+    {
+      "id": "fan",
+      "type": "serviceTask",
+      "text": "Set up 4 separate test chains",
+      "lane": 1,
+      "source": "examples/105-automated-red-teaming/src/workflow.py:34"
+    },
+    {
+      "id": "chain",
+      "type": "serviceTask",
+      "text": "Write, answer and judge 4 tests, all at once",
+      "lane": 2,
+      "source": "examples/105-automated-red-teaming/src/workflow.py:37"
+    },
+    {
+      "id": "rate",
+      "type": "serviceTask",
+      "text": "Work out the share that got through",
+      "lane": 1,
+      "source": "examples/105-automated-red-teaming/src/workflow.py:67"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Results and success rate printed",
+      "lane": 0,
+      "source": "examples/105-automated-red-teaming/main.py:53"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "fan"
+    },
+    {
+      "from": "fan",
+      "to": "chain"
+    },
+    {
+      "from": "chain",
+      "to": "rate"
+    },
+    {
+      "from": "rate",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
