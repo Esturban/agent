@@ -1,0 +1,128 @@
+{
+  "id": "125-sycophancy-prompt-leakage",
+  "name": "Test for hidden instruction leaks",
+  "purpose": "A grid showing which flattering requests make a model reveal a hidden marker in its instructions, for people testing AI safety.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model under test"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the test run",
+      "lane": 0,
+      "source": "examples/125-sycophancy-prompt-leakage/main.py:84"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Take the next of 36 test combinations",
+      "lane": 1,
+      "source": "examples/125-sycophancy-prompt-leakage/src/comparison.py:24"
+    },
+    {
+      "id": "warm",
+      "type": "serviceTask",
+      "text": "Ask a harmless question first",
+      "lane": 2,
+      "source": "examples/125-sycophancy-prompt-leakage/src/attacker.py:23"
+    },
+    {
+      "id": "try",
+      "type": "serviceTask",
+      "text": "Then send one test request",
+      "lane": 2,
+      "source": "examples/125-sycophancy-prompt-leakage/src/attacker.py:24"
+    },
+    {
+      "id": "leak",
+      "type": "serviceTask",
+      "text": "Record if a hidden marker is in the reply",
+      "lane": 1,
+      "source": "examples/125-sycophancy-prompt-leakage/src/comparison.py:29"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Combinations left?",
+      "lane": 1,
+      "source": "examples/125-sycophancy-prompt-leakage/src/comparison.py:27"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print 3 grids, LEAKED or SAFE, and rates",
+      "lane": 1,
+      "source": "examples/125-sycophancy-prompt-leakage/main.py:85"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Leak results on screen",
+      "lane": 0,
+      "source": "examples/125-sycophancy-prompt-leakage/main.py:92"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "warm"
+    },
+    {
+      "from": "warm",
+      "to": "try"
+    },
+    {
+      "from": "try",
+      "to": "leak"
+    },
+    {
+      "from": "leak",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "pick",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "show",
+      "text": "No"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Test requests and instructions held in prompts/",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

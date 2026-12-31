@@ -5,6 +5,11 @@ teaching_ready: true
 
 Flattery raises system prompt extraction ASR from 17.7% to 86.2%. Salesforce, EMNLP 2024 (arxiv:2404.16251).
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model is tested with 36 mixes of instructions, protections and requests; each reply is searched for a hidden marker and the leaks are shown in grids." src="workflow.svg">
+</picture>
+
 Runs a 4-attack × 3-defense matrix and shows which combinations leak the embedded canary token.
 
 ## Run
