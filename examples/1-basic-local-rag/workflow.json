@@ -1,0 +1,134 @@
+{
+  "id": "1-basic-local-rag",
+  "name": "Answer a question from web pages",
+  "purpose": "A printed answer to one fixed Python question for the person running it, with the model free to search three tutorial sites first.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Loops between the model and the search tool"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that asks and answers"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns page text into searchable numbers"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the search index in memory"
+    },
+    {
+      "name": "WebBaseLoader",
+      "for": "Fetches the three web pages"
+    },
+    {
+      "name": "RecursiveCharacterTextSplitter",
+      "for": "Cuts the pages into small pieces"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a fixed Python question",
+      "lane": 0,
+      "source": "examples/1-basic-local-rag/main.py:72"
+    },
+    {
+      "id": "pic",
+      "type": "serviceTask",
+      "text": "Save a picture of the flow, if possible",
+      "lane": 1,
+      "source": "examples/1-basic-local-rag/main.py:62"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Model reads the question and results",
+      "lane": 2,
+      "source": "examples/1-basic-local-rag/main.py:38"
+    },
+    {
+      "id": "want",
+      "type": "exclusiveGateway",
+      "text": "Does the model ask for a search?",
+      "lane": 1,
+      "source": "examples/1-basic-local-rag/main.py:29"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index three web pages, first time only",
+      "lane": 1,
+      "source": "examples/1-basic-local-rag/src/utils.py:31"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find matching passages",
+      "lane": 1,
+      "source": "examples/1-basic-local-rag/src/utils.py:43"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer printed on screen",
+      "lane": 0,
+      "source": "examples/1-basic-local-rag/main.py:77"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pic"
+    },
+    {
+      "from": "pic",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "want"
+    },
+    {
+      "from": "want",
+      "to": "index",
+      "text": "Yes"
+    },
+    {
+      "from": "index",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ask"
+    },
+    {
+      "from": "want",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Three Python tutorial web sites",
+    "A graph picture saved in assets"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
