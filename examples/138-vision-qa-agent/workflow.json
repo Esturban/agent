@@ -1,0 +1,114 @@
+{
+  "id": "138-vision-qa-agent",
+  "name": "Vision question and answer",
+  "purpose": "A printed answer to each of 3 questions about one sample picture, for a developer trying image input.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "OpenAI API",
+      "for": "Takes the picture and the question"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The model that looks and answers"
+    },
+    {
+      "name": "httpx",
+      "for": "Downloads the picture"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the first of 3 questions",
+      "lane": 0,
+      "source": "examples/138-vision-qa-agent/main.py:23"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Download the sample picture as text",
+      "lane": 1,
+      "source": "examples/138-vision-qa-agent/src/tools.py:9"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Answer the question about the picture",
+      "lane": 2,
+      "source": "examples/138-vision-qa-agent/src/tools.py:28"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print the question and the answer",
+      "lane": 1,
+      "source": "examples/138-vision-qa-agent/main.py:28"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More questions left?",
+      "lane": 1,
+      "source": "examples/138-vision-qa-agent/main.py:23"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "3 answers on screen",
+      "lane": 0,
+      "source": "examples/138-vision-qa-agent/main.py:29"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "get",
+      "text": "Yes, 3 in all"
+    },
+    {
+      "from": "more",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample picture on GitHub",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
