@@ -1,0 +1,120 @@
+{
+  "id": "26-rag-fusion",
+  "name": "Search with several phrasings of a question",
+  "purpose": "An answer to each sample question, after searching stored texts with several wordings of it, for someone learning the method.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps and the parallel searches"
+    },
+    {
+      "name": "LangGraph Send API",
+      "for": "Starts one search per wording at once"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The model that rewords and answers"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns text into numbers for searching"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "The embedding model used"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the stored texts for search"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/26-rag-fusion/main.py:14"
+    },
+    {
+      "id": "vary",
+      "type": "serviceTask",
+      "text": "Reword the question, up to 4 versions",
+      "lane": 2,
+      "source": "examples/26-rag-fusion/src/workflow.py:68"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Find 3 texts per version, all at once",
+      "lane": 1,
+      "source": "examples/26-rag-fusion/src/workflow.py:95"
+    },
+    {
+      "id": "fuse",
+      "type": "serviceTask",
+      "text": "Rank the characters of the found texts",
+      "lane": 1,
+      "source": "examples/26-rag-fusion/src/workflow.py:100"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer from the ranked characters",
+      "lane": 2,
+      "source": "examples/26-rag-fusion/src/workflow.py:105"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Question and answer printed",
+      "lane": 0,
+      "source": "examples/26-rag-fusion/main.py:25"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "vary"
+    },
+    {
+      "from": "vary",
+      "to": "search"
+    },
+    {
+      "from": "search",
+      "to": "fuse"
+    },
+    {
+      "from": "fuse",
+      "to": "answer"
+    },
+    {
+      "from": "answer",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions and texts held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
