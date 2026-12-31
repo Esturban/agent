@@ -1,0 +1,116 @@
+{
+  "id": "102-voice-pipeline",
+  "name": "Voice question and spoken answer",
+  "purpose": "A spoken answer, as an mp3 file with its transcript, for someone trying out a voice assistant on a scripted question.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs transcribe, answer and speak in order"
+    },
+    {
+      "name": "OpenAI Audio API",
+      "for": "Turns text into speech and speech into text"
+    },
+    {
+      "name": "tts-1",
+      "for": "Makes the speech, both question and answer"
+    },
+    {
+      "name": "whisper-1",
+      "for": "Writes down the spoken question"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the demo",
+      "lane": 0,
+      "source": "examples/102-voice-pipeline/main.py:14"
+    },
+    {
+      "id": "make",
+      "type": "serviceTask",
+      "text": "Speak a scripted question into an mp3",
+      "lane": 2,
+      "source": "examples/102-voice-pipeline/main.py:18"
+    },
+    {
+      "id": "stt",
+      "type": "serviceTask",
+      "text": "Write down what the audio says",
+      "lane": 2,
+      "source": "examples/102-voice-pipeline/src/workflow.py:28"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the written question",
+      "lane": 2,
+      "source": "examples/102-voice-pipeline/src/workflow.py:35"
+    },
+    {
+      "id": "tts",
+      "type": "serviceTask",
+      "text": "Speak the answer into an mp3",
+      "lane": 2,
+      "source": "examples/102-voice-pipeline/src/workflow.py:41"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Transcript, answer and audio path printed",
+      "lane": 0,
+      "source": "examples/102-voice-pipeline/main.py:35"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "make"
+    },
+    {
+      "from": "make",
+      "to": "stt"
+    },
+    {
+      "from": "stt",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "tts"
+    },
+    {
+      "from": "tts",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Two mp3 files in the temporary folder",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

@@ -5,6 +5,11 @@ teaching_ready: true
 
 End-to-end voice agent: OpenAI TTS synthesises a user question → Whisper transcribes it back → a LangGraph agent answers → TTS speaks the response. No local model downloads — everything runs through `OPENAI_API_KEY`.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A scripted question is turned into speech, written down again, answered by a model and spoken into an audio file." src="workflow.svg">
+</picture>
+
 ## Run
 
 ```bash
@@ -12,7 +17,7 @@ cp .env.example .env   # add OPENAI_API_KEY
 python examples/102-voice-pipeline/main.py
 ```
 
-The script writes two mp3 files to `/tmp/` — play them to hear the full round-trip.
+The script writes two mp3 files to the system temporary folder — play them to hear the full round-trip.
 
 ## Key concepts
 
