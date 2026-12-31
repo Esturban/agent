@@ -1,0 +1,169 @@
+{
+  "id": "135-deerflow-research-skill",
+  "name": "Get a research report from an agent skill",
+  "purpose": "A structured report on uploaded course notes, for a developer learning to use a custom skill in a DeerFlow service.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "DeerFlow",
+      "for": "Service that runs the skill and helpers"
+    },
+    {
+      "name": "course-research",
+      "for": "Skill file that sets the report layout"
+    },
+    {
+      "name": "httpx",
+      "for": "Sends the uploads and reads the stream"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "DeerFlow service"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the service and skill set up",
+      "lane": 0,
+      "source": "examples/135-deerflow-research-skill/main.py:15"
+    },
+    {
+      "id": "up",
+      "type": "serviceTask",
+      "text": "Upload 3 sample note files",
+      "lane": 1,
+      "source": "examples/135-deerflow-research-skill/main.py:21"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Uploads worked?",
+      "lane": 1,
+      "source": "examples/135-deerflow-research-skill/main.py:23"
+    },
+    {
+      "id": "no",
+      "type": "endEvent",
+      "text": "Run stops with a hint to start the service",
+      "lane": 0,
+      "source": "examples/135-deerflow-research-skill/main.py:24"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Ask for the report, helpers switched on",
+      "lane": 1,
+      "source": "examples/135-deerflow-research-skill/main.py:31"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Plan and write the report with the skill",
+      "lane": 2,
+      "source": "examples/135-deerflow-research-skill/src/workflow.py:40"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print text and events as they arrive",
+      "lane": 1,
+      "source": "examples/135-deerflow-research-skill/main.py:34"
+    },
+    {
+      "id": "art",
+      "type": "exclusiveGateway",
+      "text": "Does a tool result mention .md or artifact?",
+      "lane": 1,
+      "source": "examples/135-deerflow-research-skill/main.py:39"
+    },
+    {
+      "id": "path",
+      "type": "serviceTask",
+      "text": "Print the start of that result",
+      "lane": 1,
+      "source": "examples/135-deerflow-research-skill/main.py:40"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Print event counts",
+      "lane": 1,
+      "source": "examples/135-deerflow-research-skill/main.py:45"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Reply text and event counts on screen",
+      "lane": 0,
+      "source": "examples/135-deerflow-research-skill/main.py:45"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "up"
+    },
+    {
+      "from": "up",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "ok",
+      "to": "ask",
+      "text": "Yes"
+    },
+    {
+      "from": "ask",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "art"
+    },
+    {
+      "from": "art",
+      "to": "path",
+      "text": "Yes"
+    },
+    {
+      "from": "art",
+      "to": "sum",
+      "text": "No"
+    },
+    {
+      "from": "path",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "DeerFlow HTTP API",
+    "Sample notes in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "A running DeerFlow service with the skill installed",
+    "The runtime setup from 134-deerflow-embedded-client",
+    "A model key set in that service"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
