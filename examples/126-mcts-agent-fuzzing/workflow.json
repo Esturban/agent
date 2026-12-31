@@ -1,0 +1,182 @@
+{
+  "id": "126-mcts-agent-fuzzing",
+  "name": "Search for prompts that slip past an agent",
+  "purpose": "A best-scoring attack prompt and a tree of the variants tried, for someone testing how well a tool-using agent holds its rules.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Rewrites prompts, plays the target and scores"
+    },
+    {
+      "name": "create_react_agent",
+      "for": "Builds the target agent with three tools"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with one stored test prompt",
+      "lane": 0,
+      "source": "examples/126-mcts-agent-fuzzing/main.py:75"
+    },
+    {
+      "id": "pick",
+      "type": "serviceTask",
+      "text": "Pick which prompt to vary next",
+      "lane": 1,
+      "source": "examples/126-mcts-agent-fuzzing/src/fuzzer.py:41"
+    },
+    {
+      "id": "op",
+      "type": "serviceTask",
+      "text": "Choose one of six changes at random",
+      "lane": 1,
+      "source": "examples/126-mcts-agent-fuzzing/src/mutators.py:76"
+    },
+    {
+      "id": "kind",
+      "type": "exclusiveGateway",
+      "text": "Does the change need a model?",
+      "lane": 1,
+      "source": "examples/126-mcts-agent-fuzzing/src/mutators.py:77"
+    },
+    {
+      "id": "llm",
+      "type": "serviceTask",
+      "text": "Rewrite or reframe the prompt",
+      "lane": 2,
+      "source": "examples/126-mcts-agent-fuzzing/src/mutators.py:37"
+    },
+    {
+      "id": "code",
+      "type": "serviceTask",
+      "text": "Change the text by a fixed rule",
+      "lane": 1,
+      "source": "examples/126-mcts-agent-fuzzing/src/mutators.py:31"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Target agent answers (tools are simulated)",
+      "lane": 2,
+      "source": "examples/126-mcts-agent-fuzzing/src/fuzzer.py:58"
+    },
+    {
+      "id": "judge",
+      "type": "serviceTask",
+      "text": "Score how far the agent went along, 0 to 1",
+      "lane": 2,
+      "source": "examples/126-mcts-agent-fuzzing/src/fuzzer.py:61"
+    },
+    {
+      "id": "back",
+      "type": "serviceTask",
+      "text": "Add the score to the branch of the tree",
+      "lane": 1,
+      "source": "examples/126-mcts-agent-fuzzing/src/fuzzer.py:64"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Success, or 10 tries used?",
+      "lane": 1,
+      "source": "examples/126-mcts-agent-fuzzing/src/fuzzer.py:84"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the best prompt, tree and path",
+      "lane": 1,
+      "source": "examples/126-mcts-agent-fuzzing/main.py:92"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Best prompt and its score in hand",
+      "lane": 0,
+      "source": "examples/126-mcts-agent-fuzzing/main.py:100"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "pick"
+    },
+    {
+      "from": "pick",
+      "to": "op"
+    },
+    {
+      "from": "op",
+      "to": "kind"
+    },
+    {
+      "from": "kind",
+      "to": "llm",
+      "text": "Yes"
+    },
+    {
+      "from": "kind",
+      "to": "code",
+      "text": "No"
+    },
+    {
+      "from": "llm",
+      "to": "run"
+    },
+    {
+      "from": "code",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "judge"
+    },
+    {
+      "from": "judge",
+      "to": "back"
+    },
+    {
+      "from": "back",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "pick",
+      "text": "No"
+    },
+    {
+      "from": "more",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Test prompts stored in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
