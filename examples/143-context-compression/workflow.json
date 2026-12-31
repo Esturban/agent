@@ -1,0 +1,116 @@
+{
+  "id": "143-context-compression",
+  "name": "Trim context before answering",
+  "purpose": "An answer to one sample question using only the top 40% of sentences as context, with rough token counts, for developers cutting model costs.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "OpenAI API",
+      "for": "Takes the scoring and answering requests"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The model that scores and answers"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 4 sample texts and a question",
+      "lane": 0,
+      "source": "examples/143-context-compression/main.py:35"
+    },
+    {
+      "id": "split",
+      "type": "serviceTask",
+      "text": "Split the texts into sentences",
+      "lane": 1,
+      "source": "examples/143-context-compression/src/tools.py:34"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Score each sentence against the question",
+      "lane": 2,
+      "source": "examples/143-context-compression/src/tools.py:16"
+    },
+    {
+      "id": "keep",
+      "type": "serviceTask",
+      "text": "Keep the top 40% of sentences",
+      "lane": 1,
+      "source": "examples/143-context-compression/src/tools.py:38"
+    },
+    {
+      "id": "answer",
+      "type": "serviceTask",
+      "text": "Answer with the kept sentences as context",
+      "lane": 2,
+      "source": "examples/143-context-compression/src/workflow.py:33"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print token counts and the answer",
+      "lane": 1,
+      "source": "examples/143-context-compression/main.py:47"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer and token saving on screen",
+      "lane": 0,
+      "source": "examples/143-context-compression/main.py:48"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "keep"
+    },
+    {
+      "from": "keep",
+      "to": "answer"
+    },
+    {
+      "from": "answer",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample texts and question held in main.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "LangGraph 0.2 to 0.5"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
