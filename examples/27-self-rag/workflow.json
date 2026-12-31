@@ -1,0 +1,172 @@
+{
+  "id": "27-self-rag",
+  "name": "Self-checking question answering",
+  "purpose": "An answer with a flag saying whether the found texts support it, for someone learning when a model should search.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "pydantic",
+      "for": "Forces each check into yes or no"
+    },
+    {
+      "name": "OpenAIEmbeddings",
+      "for": "Turns text into numbers for searching"
+    },
+    {
+      "name": "Chroma",
+      "for": "Holds the stored texts for search"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/27-self-rag/main.py:19"
+    },
+    {
+      "id": "need",
+      "type": "serviceTask",
+      "text": "Judge whether a search is needed",
+      "lane": 2,
+      "source": "examples/27-self-rag/src/workflow.py:30"
+    },
+    {
+      "id": "q1",
+      "type": "exclusiveGateway",
+      "text": "Search needed?",
+      "lane": 1,
+      "source": "examples/27-self-rag/src/workflow.py:91"
+    },
+    {
+      "id": "search",
+      "type": "serviceTask",
+      "text": "Find the 2 closest stored texts",
+      "lane": 1,
+      "source": "examples/27-self-rag/src/workflow.py:38"
+    },
+    {
+      "id": "grade",
+      "type": "serviceTask",
+      "text": "Keep only the texts judged relevant",
+      "lane": 2,
+      "source": "examples/27-self-rag/src/workflow.py:46"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write the answer",
+      "lane": 2,
+      "source": "examples/27-self-rag/src/workflow.py:64"
+    },
+    {
+      "id": "q2",
+      "type": "exclusiveGateway",
+      "text": "Any texts kept?",
+      "lane": 1,
+      "source": "examples/27-self-rag/src/workflow.py:70"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Judge whether the texts support it",
+      "lane": 2,
+      "source": "examples/27-self-rag/src/workflow.py:73"
+    },
+    {
+      "id": "mark",
+      "type": "serviceTask",
+      "text": "Mark as supported without checking",
+      "lane": 1,
+      "source": "examples/27-self-rag/src/workflow.py:71"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer and support flag printed",
+      "lane": 0,
+      "source": "examples/27-self-rag/main.py:24"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "need"
+    },
+    {
+      "from": "need",
+      "to": "q1"
+    },
+    {
+      "from": "q1",
+      "to": "search",
+      "text": "Yes"
+    },
+    {
+      "from": "q1",
+      "to": "write",
+      "text": "No"
+    },
+    {
+      "from": "search",
+      "to": "grade"
+    },
+    {
+      "from": "grade",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "q2"
+    },
+    {
+      "from": "q2",
+      "to": "check",
+      "text": "Yes"
+    },
+    {
+      "from": "q2",
+      "to": "mark",
+      "text": "No"
+    },
+    {
+      "from": "check",
+      "to": "end"
+    },
+    {
+      "from": "mark",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions and texts held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
