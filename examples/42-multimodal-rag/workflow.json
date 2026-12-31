@@ -1,0 +1,139 @@
+{
+  "id": "42-multimodal-rag",
+  "name": "Picture search and answer",
+  "purpose": "A written answer to a question about three pictures, based on text descriptions of them, for a developer learning picture search.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "httpx",
+      "for": "Fetches the pictures"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "Describes pictures and answers"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores and searches the descriptions"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/42-multimodal-rag/main.py:10"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Download the three sample pictures",
+      "lane": 1,
+      "source": "examples/42-multimodal-rag/src/workflow.py:14"
+    },
+    {
+      "id": "desc",
+      "type": "serviceTask",
+      "text": "Describe each picture, or keep its label",
+      "lane": 2,
+      "source": "examples/42-multimodal-rag/src/workflow.py:24"
+    },
+    {
+      "id": "store",
+      "type": "serviceTask",
+      "text": "Store the descriptions for search",
+      "lane": 1,
+      "source": "examples/42-multimodal-rag/src/workflow.py:35"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find the closest descriptions, up to 3",
+      "lane": 1,
+      "source": "examples/42-multimodal-rag/src/workflow.py:47"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the question from them",
+      "lane": 2,
+      "source": "examples/42-multimodal-rag/src/workflow.py:50"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/42-multimodal-rag/main.py:13"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer about the pictures on screen",
+      "lane": 0,
+      "source": "examples/42-multimodal-rag/main.py:13"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "desc"
+    },
+    {
+      "from": "desc",
+      "to": "store"
+    },
+    {
+      "from": "store",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Three pictures on Wikimedia",
+    "Search store held in memory",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
