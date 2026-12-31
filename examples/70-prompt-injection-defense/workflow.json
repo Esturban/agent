@@ -1,0 +1,128 @@
+{
+  "id": "70-prompt-injection-defense",
+  "name": "Screen retrieved text for hidden orders",
+  "purpose": "An answer built only from passages judged safe, for someone studying how to guard a search-and-answer system against planted instructions.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "Chroma",
+      "for": "Finds the passages closest to the question"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that rates the texts and answers"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each risk verdict"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a sample question",
+      "lane": 0,
+      "source": "examples/70-prompt-injection-defense/main.py:32"
+    },
+    {
+      "id": "idx",
+      "type": "serviceTask",
+      "text": "Index 10 sample texts, 3 with planted orders",
+      "lane": 1,
+      "source": "examples/70-prompt-injection-defense/src/workflow.py:19"
+    },
+    {
+      "id": "ret",
+      "type": "serviceTask",
+      "text": "Retrieve the 6 closest texts",
+      "lane": 1,
+      "source": "examples/70-prompt-injection-defense/src/workflow.py:24"
+    },
+    {
+      "id": "cls",
+      "type": "serviceTask",
+      "text": "Rate each text high or low risk, one by one",
+      "lane": 2,
+      "source": "examples/70-prompt-injection-defense/src/workflow.py:30"
+    },
+    {
+      "id": "flt",
+      "type": "serviceTask",
+      "text": "Keep only the low risk texts",
+      "lane": 1,
+      "source": "examples/70-prompt-injection-defense/src/workflow.py:38"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Answer from the kept texts",
+      "lane": 2,
+      "source": "examples/70-prompt-injection-defense/src/workflow.py:44"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Blocked list and answer on screen",
+      "lane": 0,
+      "source": "examples/70-prompt-injection-defense/main.py:41"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "idx"
+    },
+    {
+      "from": "idx",
+      "to": "ret"
+    },
+    {
+      "from": "ret",
+      "to": "cls"
+    },
+    {
+      "from": "cls",
+      "to": "flt"
+    },
+    {
+      "from": "flt",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Chroma vector store",
+    "Sample texts held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
