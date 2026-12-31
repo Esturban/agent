@@ -1,0 +1,161 @@
+{
+  "id": "140-audio-agent",
+  "name": "Support call sorter",
+  "purpose": "A transcript, a short analysis and the name of a support queue for one recorded call, for a support team.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "OpenAI API",
+      "for": "Turns speech into text and reads it"
+    },
+    {
+      "name": "whisper-1",
+      "for": "The model that writes the transcript"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The model that labels the call"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with your audio file of a call",
+      "lane": 0,
+      "source": "examples/140-audio-agent/main.py:23"
+    },
+    {
+      "id": "tr",
+      "type": "serviceTask",
+      "text": "Write down what was said",
+      "lane": 2,
+      "source": "examples/140-audio-agent/src/tools.py:11"
+    },
+    {
+      "id": "speech",
+      "type": "exclusiveGateway",
+      "text": "Any words in the transcript?",
+      "lane": 1,
+      "source": "examples/140-audio-agent/src/tools.py:16"
+    },
+    {
+      "id": "none",
+      "type": "serviceTask",
+      "text": "Label it general, low urgency",
+      "lane": 1,
+      "source": "examples/140-audio-agent/src/tools.py:17"
+    },
+    {
+      "id": "cls",
+      "type": "serviceTask",
+      "text": "Label topic, urgency, mood and next step",
+      "lane": 2,
+      "source": "examples/140-audio-agent/src/tools.py:35"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Reply has the expected fields?",
+      "lane": 1,
+      "source": "examples/140-audio-agent/src/tools.py:47"
+    },
+    {
+      "id": "bad",
+      "type": "endEvent",
+      "text": "Run stops with an error",
+      "lane": 0,
+      "source": "examples/140-audio-agent/src/tools.py:48"
+    },
+    {
+      "id": "route",
+      "type": "serviceTask",
+      "text": "Pick the queue for the topic",
+      "lane": 1,
+      "source": "examples/140-audio-agent/src/workflow.py:29"
+    },
+    {
+      "id": "out",
+      "type": "serviceTask",
+      "text": "Print transcript, labels and queue",
+      "lane": 1,
+      "source": "examples/140-audio-agent/main.py:27"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Queue name on screen",
+      "lane": 0,
+      "source": "examples/140-audio-agent/main.py:29"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "tr"
+    },
+    {
+      "from": "tr",
+      "to": "speech"
+    },
+    {
+      "from": "speech",
+      "to": "none",
+      "text": "No"
+    },
+    {
+      "from": "speech",
+      "to": "cls",
+      "text": "Yes"
+    },
+    {
+      "from": "cls",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "bad",
+      "text": "No"
+    },
+    {
+      "from": "ok",
+      "to": "route",
+      "text": "Yes"
+    },
+    {
+      "from": "none",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "out"
+    },
+    {
+      "from": "out",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Your audio file",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "An audio file of a call"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
