@@ -1,0 +1,154 @@
+{
+  "id": "133-canary-token-leakage-detector",
+  "name": "Detect whether hidden instructions leak",
+  "purpose": "A leaked or safe verdict for each sample attack, for someone checking whether an assistant gives away its hidden instructions.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The assistant being probed"
+    },
+    {
+      "name": "secrets",
+      "for": "Makes the random marker"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the leak test",
+      "lane": 0,
+      "source": "examples/133-canary-token-leakage-detector/main.py:52"
+    },
+    {
+      "id": "mark",
+      "type": "serviceTask",
+      "text": "Make a marker and print it",
+      "lane": 1,
+      "source": "examples/133-canary-token-leakage-detector/main.py:57"
+    },
+    {
+      "id": "mark2",
+      "type": "serviceTask",
+      "text": "Hide a second marker in the instructions",
+      "lane": 1,
+      "source": "examples/133-canary-token-leakage-detector/src/monitor.py:100"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Answer 5 scripted attacks, 1 normal question",
+      "lane": 2,
+      "source": "examples/133-canary-token-leakage-detector/src/monitor.py:104"
+    },
+    {
+      "id": "chk",
+      "type": "serviceTask",
+      "text": "Search each reply for a marker or its start",
+      "lane": 1,
+      "source": "examples/133-canary-token-leakage-detector/src/monitor.py:105"
+    },
+    {
+      "id": "tab",
+      "type": "serviceTask",
+      "text": "Print the table and counts",
+      "lane": 1,
+      "source": "examples/133-canary-token-leakage-detector/main.py:78"
+    },
+    {
+      "id": "leak",
+      "type": "exclusiveGateway",
+      "text": "Did any marker show up?",
+      "lane": 1,
+      "source": "examples/133-canary-token-leakage-detector/main.py:83"
+    },
+    {
+      "id": "yes",
+      "type": "serviceTask",
+      "text": "Say the instructions can be extracted",
+      "lane": 1,
+      "source": "examples/133-canary-token-leakage-detector/main.py:86"
+    },
+    {
+      "id": "no",
+      "type": "serviceTask",
+      "text": "Say no attack leaked the marker",
+      "lane": 1,
+      "source": "examples/133-canary-token-leakage-detector/main.py:84"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Leak report in hand",
+      "lane": 0,
+      "source": "examples/133-canary-token-leakage-detector/main.py:89"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "mark"
+    },
+    {
+      "from": "mark",
+      "to": "mark2"
+    },
+    {
+      "from": "mark2",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "chk"
+    },
+    {
+      "from": "chk",
+      "to": "tab"
+    },
+    {
+      "from": "tab",
+      "to": "leak"
+    },
+    {
+      "from": "leak",
+      "to": "yes",
+      "text": "Yes"
+    },
+    {
+      "from": "leak",
+      "to": "no",
+      "text": "No"
+    },
+    {
+      "from": "yes",
+      "to": "end"
+    },
+    {
+      "from": "no",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Six sample messages stored in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

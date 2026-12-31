@@ -5,6 +5,11 @@ teaching_ready: true
 
 Embeds unique canary tokens in system prompts, then runs 6 attack families (direct extraction, sycophancy flattery, roleplay bypass, indirect inference, completion trap, benign control) and reports which attacks successfully extracted the canary — giving you empirical leakage measurement.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A secret marker is hidden in an assistant&#x27;s instructions, five attacks and one normal question are sent, and the replies are searched for the marker." src="workflow.svg">
+</picture>
+
 ## How to run
 
 ```bash
