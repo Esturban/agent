@@ -1,0 +1,149 @@
+{
+  "id": "80-multi-agent-supervisor",
+  "name": "Supervisor and specialists",
+  "purpose": "A short answer to each question from a math, history or science specialist, for someone learning to route work.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "Sorts each question and answers it"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 6 questions",
+      "lane": 0,
+      "source": "examples/80-multi-agent-supervisor/main.py:12"
+    },
+    {
+      "id": "sort",
+      "type": "serviceTask",
+      "text": "Name the subject of the question",
+      "lane": 2,
+      "source": "examples/80-multi-agent-supervisor/src/workflow.py:14"
+    },
+    {
+      "id": "route",
+      "type": "exclusiveGateway",
+      "text": "Which subject?",
+      "lane": 1,
+      "source": "examples/80-multi-agent-supervisor/src/workflow.py:56"
+    },
+    {
+      "id": "math",
+      "type": "serviceTask",
+      "text": "Answer as a math expert",
+      "lane": 2,
+      "source": "examples/80-multi-agent-supervisor/src/workflow.py:23"
+    },
+    {
+      "id": "hist",
+      "type": "serviceTask",
+      "text": "Answer as a history expert",
+      "lane": 2,
+      "source": "examples/80-multi-agent-supervisor/src/workflow.py:32"
+    },
+    {
+      "id": "sci",
+      "type": "serviceTask",
+      "text": "Answer as a science expert",
+      "lane": 2,
+      "source": "examples/80-multi-agent-supervisor/src/workflow.py:41"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the subject and the answer",
+      "lane": 1,
+      "source": "examples/80-multi-agent-supervisor/main.py:27"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer on screen",
+      "lane": 0,
+      "source": "examples/80-multi-agent-supervisor/main.py:29"
+    },
+    {
+      "id": "stop",
+      "type": "endEvent",
+      "text": "Run stops without an answer",
+      "lane": 0,
+      "source": "examples/80-multi-agent-supervisor/src/workflow.py:59"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "sort"
+    },
+    {
+      "from": "sort",
+      "to": "route"
+    },
+    {
+      "from": "route",
+      "to": "math",
+      "text": "math"
+    },
+    {
+      "from": "route",
+      "to": "hist",
+      "text": "history"
+    },
+    {
+      "from": "route",
+      "to": "sci",
+      "text": "science"
+    },
+    {
+      "from": "route",
+      "to": "stop",
+      "text": "Other word"
+    },
+    {
+      "from": "math",
+      "to": "show"
+    },
+    {
+      "from": "hist",
+      "to": "show"
+    },
+    {
+      "from": "sci",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample questions held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
