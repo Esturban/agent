@@ -1,0 +1,117 @@
+{
+  "id": "58-tabular-rag",
+  "name": "Ask questions of a sales table",
+  "purpose": "A computed answer to each plain-language question about a ten-row sales table, or the last error, for someone who does not write code.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "pandas",
+      "for": "Holds the table and runs the expression"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with three sample questions",
+      "lane": 0,
+      "source": "examples/58-tabular-rag/main.py:11"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Take the ten-row sales table",
+      "lane": 1,
+      "source": "examples/58-tabular-rag/src/workflow.py:28"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "For each question, write code to answer it",
+      "lane": 2,
+      "source": "examples/58-tabular-rag/src/workflow.py:38"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run that code on the table",
+      "lane": 1,
+      "source": "examples/58-tabular-rag/src/workflow.py:43"
+    },
+    {
+      "id": "retry",
+      "type": "exclusiveGateway",
+      "text": "Error, and under 3 tries so far?",
+      "lane": 1,
+      "source": "examples/58-tabular-rag/src/workflow.py:49"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the code and result or error",
+      "lane": 1,
+      "source": "examples/58-tabular-rag/main.py:18"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Result or last error on screen",
+      "lane": 0,
+      "source": "examples/58-tabular-rag/main.py:20"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "write"
+    },
+    {
+      "from": "write",
+      "to": "run"
+    },
+    {
+      "from": "run",
+      "to": "retry"
+    },
+    {
+      "from": "retry",
+      "to": "write",
+      "text": "Yes"
+    },
+    {
+      "from": "retry",
+      "to": "show",
+      "text": "No"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample sales table held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
