@@ -1,0 +1,144 @@
+{
+  "id": "22-hybrid-search-rag",
+  "name": "Keyword and meaning search",
+  "purpose": "Answers to sample shopping questions drawn from a product catalog, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Wires the steps and the branches"
+    },
+    {
+      "name": "EnsembleRetriever",
+      "for": "Merges two ranked result lists"
+    },
+    {
+      "name": "BM25Retriever",
+      "for": "Ranks products by matching words"
+    },
+    {
+      "name": "Chroma",
+      "for": "Ranks products by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into vectors for search"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "Fake Store API",
+      "for": "Supplies the sample products"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Fake Store API"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start",
+      "lane": 0,
+      "source": "examples/22-hybrid-search-rag/main.py:27"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Download the product catalog",
+      "lane": 3,
+      "source": "examples/22-hybrid-search-rag/src/tools.py:14"
+    },
+    {
+      "id": "index",
+      "type": "serviceTask",
+      "text": "Index it by words and by meaning",
+      "lane": 1,
+      "source": "examples/22-hybrid-search-rag/src/workflow.py:37"
+    },
+    {
+      "id": "q",
+      "type": "serviceTask",
+      "text": "Take each of 5 sample questions",
+      "lane": 1,
+      "source": "examples/22-hybrid-search-rag/main.py:12"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "Find 3 by words and 3 by meaning, merge",
+      "lane": 1,
+      "source": "examples/22-hybrid-search-rag/src/workflow.py:48"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Answer only from those products",
+      "lane": 2,
+      "source": "examples/22-hybrid-search-rag/src/workflow.py:53"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/22-hybrid-search-rag/main.py:23"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers on screen",
+      "lane": 0,
+      "source": "examples/22-hybrid-search-rag/main.py:23"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "index"
+    },
+    {
+      "from": "index",
+      "to": "q"
+    },
+    {
+      "from": "q",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "show"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "fakestoreapi.com",
+    "In-memory Chroma store"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access for the product catalog"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
