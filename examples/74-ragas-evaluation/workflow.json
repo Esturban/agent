@@ -1,0 +1,134 @@
+{
+  "id": "74-ragas-evaluation",
+  "name": "Score answers from a small search system",
+  "purpose": "Two quality scores worked out for 5 sample questions, for someone who wants to measure a search-and-answer system.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "Ragas evaluate",
+      "for": "Scores faithfulness and answer relevancy"
+    },
+    {
+      "name": "datasets Dataset",
+      "for": "Holds the rows to be scored"
+    },
+    {
+      "name": "Chroma",
+      "for": "Finds the closest text for each question"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that answers the questions"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with 5 sample questions",
+      "lane": 0,
+      "source": "examples/74-ragas-evaluation/main.py:10"
+    },
+    {
+      "id": "idx",
+      "type": "serviceTask",
+      "text": "Index 5 short texts",
+      "lane": 1,
+      "source": "examples/74-ragas-evaluation/src/tools.py:48"
+    },
+    {
+      "id": "ret",
+      "type": "serviceTask",
+      "text": "Find the closest text for the next question",
+      "lane": 1,
+      "source": "examples/74-ragas-evaluation/src/workflow.py:13"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer the question from that text",
+      "lane": 2,
+      "source": "examples/74-ragas-evaluation/src/workflow.py:16"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "Another question?",
+      "lane": 1,
+      "source": "examples/74-ragas-evaluation/src/workflow.py:12"
+    },
+    {
+      "id": "score",
+      "type": "serviceTask",
+      "text": "Score answers, using pre-written context",
+      "lane": 2,
+      "source": "examples/74-ragas-evaluation/src/workflow.py:31"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Scores worked out, run stops before table",
+      "lane": 0,
+      "source": "examples/74-ragas-evaluation/main.py:12"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "idx"
+    },
+    {
+      "from": "idx",
+      "to": "ret"
+    },
+    {
+      "from": "ret",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "ret",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "score",
+      "text": "No"
+    },
+    {
+      "from": "score",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Chroma vector store",
+    "Sample questions held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
