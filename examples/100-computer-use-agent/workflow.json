@@ -1,0 +1,124 @@
+{
+  "id": "100-computer-use-agent",
+  "name": "Agent that writes and runs a script",
+  "purpose": "A small script written, run and shown by a model using a shell and a file editor, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "anthropic",
+      "for": "Official library that calls the model"
+    },
+    {
+      "name": "claude-3-5-sonnet-20241022",
+      "for": "The Anthropic model that asks for actions"
+    },
+    {
+      "name": "computer-use-2024-10-22",
+      "for": "Beta setting that turns on the two tools"
+    },
+    {
+      "name": "bash_20241022",
+      "for": "Tool for running shell commands"
+    },
+    {
+      "name": "text_editor_20241022",
+      "for": "Tool for creating and editing files"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a fixed Fibonacci task",
+      "lane": 0,
+      "source": "examples/100-computer-use-agent/main.py:27"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Choose the next actions",
+      "lane": 2,
+      "source": "examples/100-computer-use-agent/src/workflow.py:46"
+    },
+    {
+      "id": "tool",
+      "type": "exclusiveGateway",
+      "text": "Tool asked for and not finished?",
+      "lane": 1,
+      "source": "examples/100-computer-use-agent/src/workflow.py:57"
+    },
+    {
+      "id": "run",
+      "type": "serviceTask",
+      "text": "Run commands and file edits on this machine",
+      "lane": 1,
+      "source": "examples/100-computer-use-agent/src/workflow.py:62"
+    },
+    {
+      "id": "limit",
+      "type": "exclusiveGateway",
+      "text": "10 rounds used?",
+      "lane": 1,
+      "source": "examples/100-computer-use-agent/src/workflow.py:45"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Model notes and tool output printed",
+      "lane": 0,
+      "source": "examples/100-computer-use-agent/main.py:39"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "tool"
+    },
+    {
+      "from": "tool",
+      "to": "run",
+      "text": "Yes"
+    },
+    {
+      "from": "tool",
+      "to": "end",
+      "text": "No"
+    },
+    {
+      "from": "run",
+      "to": "limit"
+    },
+    {
+      "from": "limit",
+      "to": "ask",
+      "text": "No"
+    },
+    {
+      "from": "limit",
+      "to": "end",
+      "text": "Yes"
+    }
+  ],
+  "touches": [
+    "Anthropic API",
+    "Shell and files on the local machine",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An Anthropic API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}

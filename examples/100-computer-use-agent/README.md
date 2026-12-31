@@ -3,7 +3,12 @@ teaching_ready: true
 ---
 # 100 · Computer Use Agent
 
-Uses Anthropic's computer-use beta to run a headless bash + file-editor action loop. The model requests tool calls, the agent executes them locally, feeds results back, and loops until `end_turn`.
+Uses Anthropic's computer-use beta to run a headless bash + file-editor action loop. The model requests tool calls, the agent executes them locally, feeds results back, and loops until `end_turn`, no tool is requested, or 10 rounds have run.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Given a fixed task, the model asks for shell commands and file edits, the script runs them locally and returns the results, for at most 10 rounds." src="workflow.svg">
+</picture>
 
 ## Run
 
