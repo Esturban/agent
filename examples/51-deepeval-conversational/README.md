@@ -12,7 +12,14 @@ pip install deepeval
 python examples/51-deepeval-conversational/main.py
 ```
 
-DeepEval conversational metrics: KnowledgeRetention, ConversationCompleteness, ConversationRelevancy. Evaluates multi-turn chatbot conversations end-to-end and shows the score difference between stateful (with history) and stateless (no memory) chatbots.
+DeepEval conversational metrics. `main.py` runs one scripted conversation twice, stateful (with history) and stateless (no memory), and prints the replies. The notebook scores them with KnowledgeRetention and ConversationCompleteness.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A chatbot answers five scripted messages while remembering the chat, then again with no memory, and both chats are printed to compare." src="workflow.svg">
+</picture>
+
+Builds on [48 DeepEval Hallucination and Bias](../48-deepeval-hallucination-bias).
 
 ---
 
@@ -22,7 +29,7 @@ DeepEval conversational metrics: KnowledgeRetention, ConversationCompleteness, C
 stateful:   turn 1 → turn 2 → turn 3   (full message history passed each turn)
 stateless:  turn 1   turn 2   turn 3   (each turn sees only system prompt)
 
-Both → ConversationalTestCase → deepeval.evaluate()
+Notebook: both → ConversationalTestCase → metric.measure()
 ```
 
 ### Conversational metrics
@@ -36,4 +43,4 @@ Both → ConversationalTestCase → deepeval.evaluate()
 ### Key: ConversationalTestCase vs LLMTestCase
 
 - `LLMTestCase` — single turn: one input → one output
-- `ConversationalTestCase` — full conversation: list of `LLMTestCase` turns evaluated together
+- `ConversationalTestCase` — full conversation: list of `Turn` objects evaluated together
