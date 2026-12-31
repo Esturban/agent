@@ -13,6 +13,11 @@ python examples/38-langgraph-command-pattern/main.py
 
 Demonstrates LangGraph's `Command` primitive for edgeless dynamic routing. A router node classifies the task and returns `Command(goto="code"|"explain"|"math"|"creative", update={...})` — no `add_conditional_edges` needed, routing is entirely in code.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model labels each task as code, explanation, maths or creative, and the matching prompt writes the response; unknown labels go to explanation." src="workflow.svg">
+</picture>
+
 ---
 
 ### Graph
