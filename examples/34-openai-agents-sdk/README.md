@@ -11,7 +11,12 @@ teaching_ready: true
 python examples/34-openai-agents-sdk/main.py
 ```
 
-Builds a triage agent that routes questions to specialist agents using OpenAI Agents SDK handoffs. A Researcher agent answers factual questions using a `@function_tool` function; a Writer agent rewrites findings into polished prose. Demonstrates SDK-native tracing and the handoff primitive as an alternative to LangGraph edges.
+Builds a triage agent that routes questions to specialist agents using OpenAI Agents SDK handoffs. A Researcher agent answers factual questions using a `@function_tool` function; a Writer agent turns writing requests into a polished paragraph. Demonstrates SDK-native tracing and the handoff primitive as an alternative to LangGraph edges.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A router model hands each question to a researcher that searches stored facts and answers, or to a writer that produces a paragraph." src="workflow.svg">
+</picture>
 
 ---
 
