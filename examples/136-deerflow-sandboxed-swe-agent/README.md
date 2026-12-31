@@ -5,10 +5,15 @@ teaching_ready: true
 
 Upload a tiny Python package with a failing test into a DeerFlow thread and let the sandboxed SWE agent fix it.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A script uploads a calculator whose add function subtracts, asks an agent service to correct it, and checks the reply for the expected line." src="workflow.svg">
+</picture>
+
 ## How to run
 
 ```bash
-# 1. Start DeerFlow with sandbox enabled — see runtime/README.md (copy config.aio.yaml to conf/config.yaml)
+# 1. Start DeerFlow with sandbox enabled — see runtime/ (copy config.aio.yaml to conf/config.yaml)
 # 2. Set OPENAI_API_KEY in your .env
 DEERFLOW_BASE_URL=http://localhost:8000 python main.py
 ```
