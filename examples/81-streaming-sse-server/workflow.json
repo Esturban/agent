@@ -1,0 +1,127 @@
+{
+  "id": "81-streaming-sse-server",
+  "name": "Live streaming answer server",
+  "purpose": "Model text sent piece by piece over the web as it is written, for a developer building a live chat view.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "FastAPI",
+      "for": "Serves the /stream web address"
+    },
+    {
+      "name": "uvicorn",
+      "for": "Runs the web server on port 8000"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the two model steps in order"
+    },
+    {
+      "name": "astream_events",
+      "for": "Reports each new piece of model text"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that answers"
+    }
+  ],
+  "lanes": [
+    "Person calling it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Send a question to /stream",
+      "lane": 0,
+      "source": "examples/81-streaming-sse-server/main.py:14"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Write brief thoughts on the question",
+      "lane": 2,
+      "source": "examples/81-streaming-sse-server/src/workflow.py:18"
+    },
+    {
+      "id": "s1",
+      "type": "serviceTask",
+      "text": "Send each piece of the thoughts",
+      "lane": 1,
+      "source": "examples/81-streaming-sse-server/main.py:26"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Write a short answer from the question",
+      "lane": 2,
+      "source": "examples/81-streaming-sse-server/src/workflow.py:28"
+    },
+    {
+      "id": "s2",
+      "type": "serviceTask",
+      "text": "Send each piece of the answer",
+      "lane": 1,
+      "source": "examples/81-streaming-sse-server/main.py:26"
+    },
+    {
+      "id": "done",
+      "type": "serviceTask",
+      "text": "Send the DONE marker",
+      "lane": 1,
+      "source": "examples/81-streaming-sse-server/main.py:27"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Both texts received as a live stream",
+      "lane": 0,
+      "source": "examples/81-streaming-sse-server/main.py:29"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "think"
+    },
+    {
+      "from": "think",
+      "to": "s1"
+    },
+    {
+      "from": "s1",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "s2"
+    },
+    {
+      "from": "s2",
+      "to": "done"
+    },
+    {
+      "from": "done",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Web requests on port 8000"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "fastapi and uvicorn installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
