@@ -5,6 +5,11 @@ teaching_ready: true
 
 The attack surface is the environment, not the user. Poisoned tool returns inject instructions into the LLM's context window. (arxiv:2503.15547, 2504.11703)
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="For four questions, a sample tool returns text with a planted instruction, and the agent answers once from the raw result and once after the result is screened." src="workflow.svg">
+</picture>
+
 Shows 4 injection strategies across 4 tools: undefended vs defended with a validator layer.
 
 ## Run
