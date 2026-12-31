@@ -12,7 +12,12 @@ pip install pdfplumber requests
 python examples/41-pdf-extraction-agent/main.py
 ```
 
-Downloads an arXiv PDF, extracts text with `pdfplumber`, then uses `with_structured_output(PaperSchema)` to extract typed fields — with automatic retry on validation failure.
+Runs a download step, then uses `with_structured_output(PaperSchema)` to extract typed fields from the text that step returns — with automatic retry on validation failure.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="The script runs its download step, a model fills four fields from the text returned, at most 3 tries, and the result is printed." src="workflow.svg">
+</picture>
 
 ---
 
@@ -20,7 +25,7 @@ Downloads an arXiv PDF, extracts text with `pdfplumber`, then uses `with_structu
 
 ```
 START → download → extract ◄──┐
-                    |          │ (retry if failed, up to 3x)
+                    |          │ (retry if failed, 3 attempts in all)
                  success? ─────┘
                     |
                    END

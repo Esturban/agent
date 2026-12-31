@@ -1,0 +1,146 @@
+{
+  "id": "41-pdf-extraction-agent",
+  "name": "PDF extraction agent",
+  "purpose": "Four named fields, such as title and year, filled by a model from the download step's text, for a developer learning fixed-field output.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "langgraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "requests",
+      "for": "Called by the download step"
+    },
+    {
+      "name": "langchain_openai",
+      "for": "Library that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model that reads and writes"
+    },
+    {
+      "name": "with_structured_output",
+      "for": "Makes the answer fit fixed fields"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with the address of one paper",
+      "lane": 0,
+      "source": "examples/41-pdf-extraction-agent/main.py:11"
+    },
+    {
+      "id": "get",
+      "type": "serviceTask",
+      "text": "Run the download step",
+      "lane": 1,
+      "source": "examples/41-pdf-extraction-agent/src/workflow.py:10"
+    },
+    {
+      "id": "ext",
+      "type": "serviceTask",
+      "text": "Fill in four fields from the text",
+      "lane": 2,
+      "source": "examples/41-pdf-extraction-agent/src/workflow.py:21"
+    },
+    {
+      "id": "ok",
+      "type": "exclusiveGateway",
+      "text": "Did the call succeed?",
+      "lane": 1,
+      "source": "examples/41-pdf-extraction-agent/src/workflow.py:29"
+    },
+    {
+      "id": "tries",
+      "type": "exclusiveGateway",
+      "text": "Fewer than 3 tries so far?",
+      "lane": 1,
+      "source": "examples/41-pdf-extraction-agent/src/workflow.py:31"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the four fields",
+      "lane": 1,
+      "source": "examples/41-pdf-extraction-agent/main.py:22"
+    },
+    {
+      "id": "fail",
+      "type": "serviceTask",
+      "text": "Print the retry count, with no fields",
+      "lane": 1,
+      "source": "examples/41-pdf-extraction-agent/main.py:26"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Fields or a retry count on screen",
+      "lane": 0,
+      "source": "examples/41-pdf-extraction-agent/main.py:21"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "get"
+    },
+    {
+      "from": "get",
+      "to": "ext"
+    },
+    {
+      "from": "ext",
+      "to": "ok"
+    },
+    {
+      "from": "ok",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "ok",
+      "to": "tries",
+      "text": "No"
+    },
+    {
+      "from": "tries",
+      "to": "ext",
+      "text": "Yes"
+    },
+    {
+      "from": "tries",
+      "to": "fail",
+      "text": "No"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    },
+    {
+      "from": "fail",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Paper address held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
