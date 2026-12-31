@@ -1,0 +1,129 @@
+{
+  "id": "53-chunking-strategies",
+  "name": "Four ways to cut up a document",
+  "purpose": "One answer to the same question for each of four ways of cutting a document into pieces, for someone choosing between them.",
+  "stack": [
+    {
+      "name": "LangGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "CharacterTextSplitter",
+      "for": "Cuts fixed-size pieces"
+    },
+    {
+      "name": "RecursiveCharacterTextSplitter",
+      "for": "Cuts at paragraphs and lines first"
+    },
+    {
+      "name": "Chroma",
+      "for": "Stores text for search by meaning"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into numbers for search"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a sample text and question",
+      "lane": 0,
+      "source": "examples/53-chunking-strategies/main.py:14"
+    },
+    {
+      "id": "cut",
+      "type": "serviceTask",
+      "text": "Cut the text into pieces four ways",
+      "lane": 1,
+      "source": "examples/53-chunking-strategies/src/workflow.py:21"
+    },
+    {
+      "id": "find",
+      "type": "serviceTask",
+      "text": "For one way, find the two closest pieces",
+      "lane": 1,
+      "source": "examples/53-chunking-strategies/src/workflow.py:38"
+    },
+    {
+      "id": "ans",
+      "type": "serviceTask",
+      "text": "Answer from those two pieces",
+      "lane": 2,
+      "source": "examples/53-chunking-strategies/src/workflow.py:44"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "All four ways tried?",
+      "lane": 1,
+      "source": "examples/53-chunking-strategies/src/workflow.py:36"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the four answers",
+      "lane": 1,
+      "source": "examples/53-chunking-strategies/main.py:16"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Four answers to compare",
+      "lane": 0,
+      "source": "examples/53-chunking-strategies/main.py:18"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "cut"
+    },
+    {
+      "from": "cut",
+      "to": "find"
+    },
+    {
+      "from": "find",
+      "to": "ans"
+    },
+    {
+      "from": "ans",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "find",
+      "text": "No"
+    },
+    {
+      "from": "more",
+      "to": "show",
+      "text": "Yes"
+    },
+    {
+      "from": "show",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample text held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
