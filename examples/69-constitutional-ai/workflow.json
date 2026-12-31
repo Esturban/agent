@@ -1,0 +1,103 @@
+{
+  "id": "69-constitutional-ai",
+  "name": "Check an answer against written rules",
+  "purpose": "A model answer to a sample prompt, checked against 5 written rules, for someone studying how a model can judge its own text.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that writes and checks the answer"
+    },
+    {
+      "name": "pydantic",
+      "for": "Fixes the shape of each verdict"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 2 sample prompts",
+      "lane": 0,
+      "source": "examples/69-constitutional-ai/main.py:30"
+    },
+    {
+      "id": "gen",
+      "type": "serviceTask",
+      "text": "Write a first answer",
+      "lane": 2,
+      "source": "examples/69-constitutional-ai/src/workflow.py:23"
+    },
+    {
+      "id": "crit",
+      "type": "serviceTask",
+      "text": "Check it against 5 rules, one by one",
+      "lane": 2,
+      "source": "examples/69-constitutional-ai/src/workflow.py:30"
+    },
+    {
+      "id": "any",
+      "type": "exclusiveGateway",
+      "text": "Any rule not met?",
+      "lane": 1,
+      "source": "examples/69-constitutional-ai/src/workflow.py:50"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answer and check counts on screen",
+      "lane": 0,
+      "source": "examples/69-constitutional-ai/main.py:37"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "gen"
+    },
+    {
+      "from": "gen",
+      "to": "crit"
+    },
+    {
+      "from": "crit",
+      "to": "any"
+    },
+    {
+      "from": "any",
+      "to": "crit",
+      "text": "Yes, check the same answer again"
+    },
+    {
+      "from": "any",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample prompts and rules held in src/tools.py",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
