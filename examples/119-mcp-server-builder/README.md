@@ -5,6 +5,11 @@ teaching_ready: true
 
 Implements a stdio MCP server using the `mcp` Python SDK that exposes 3 typed domain tools: weather lookup, knowledge base search, and unit conversion.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="Run without the mcp package, the script demonstrates three tools; with it, it serves them so an AI app can list them, call one and get the result back." src="workflow.svg">
+</picture>
+
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Esturban/agent/blob/master/examples/119-mcp-server-builder/mcp_server_builder_workbook.ipynb)
 
 ## What it does

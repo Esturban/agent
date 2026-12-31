@@ -1,0 +1,221 @@
+{
+  "id": "119-mcp-server-builder",
+  "name": "Tool server for AI apps (MCP)",
+  "purpose": "Three tools (weather, fact search, unit conversion) that an AI app can call, for a developer learning to build a tool server.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "mcp",
+      "for": "SDK that serves the tools over standard input"
+    },
+    {
+      "name": "stdio",
+      "for": "How the app and server pass messages"
+    },
+    {
+      "name": "JSON Schema",
+      "for": "Describes the inputs of each tool"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "MCP client app"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start main.py",
+      "lane": 0,
+      "source": "examples/119-mcp-server-builder/main.py:28"
+    },
+    {
+      "id": "has",
+      "type": "exclusiveGateway",
+      "text": "Is the mcp package installed?",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:29"
+    },
+    {
+      "id": "demo",
+      "type": "serviceTask",
+      "text": "Try the 3 tools on sample inputs",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/src/workflow.py:18"
+    },
+    {
+      "id": "howto",
+      "type": "serviceTask",
+      "text": "Print tool list and app setup",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/src/workflow.py:41"
+    },
+    {
+      "id": "dend",
+      "type": "endEvent",
+      "text": "Demo results on screen",
+      "lane": 0,
+      "source": "examples/119-mcp-server-builder/main.py:34"
+    },
+    {
+      "id": "serve",
+      "type": "serviceTask",
+      "text": "Start the server and wait",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:69"
+    },
+    {
+      "id": "list",
+      "type": "serviceTask",
+      "text": "Ask which tools exist",
+      "lane": 2,
+      "source": "examples/119-mcp-server-builder/main.py:40"
+    },
+    {
+      "id": "call",
+      "type": "serviceTask",
+      "text": "Call a tool by name",
+      "lane": 2,
+      "source": "examples/119-mcp-server-builder/main.py:47"
+    },
+    {
+      "id": "which",
+      "type": "exclusiveGateway",
+      "text": "Which tool?",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:48"
+    },
+    {
+      "id": "w",
+      "type": "serviceTask",
+      "text": "Look up sample weather",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:49"
+    },
+    {
+      "id": "k",
+      "type": "serviceTask",
+      "text": "Search 10 stored facts",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:51"
+    },
+    {
+      "id": "c",
+      "type": "serviceTask",
+      "text": "Convert the units",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:53"
+    },
+    {
+      "id": "u",
+      "type": "serviceTask",
+      "text": "Note the tool name is unknown",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:57"
+    },
+    {
+      "id": "send",
+      "type": "serviceTask",
+      "text": "Send the result back",
+      "lane": 1,
+      "source": "examples/119-mcp-server-builder/main.py:58"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "App holds the tool result",
+      "lane": 2,
+      "source": "examples/119-mcp-server-builder/main.py:58"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "has"
+    },
+    {
+      "from": "has",
+      "to": "demo",
+      "text": "No"
+    },
+    {
+      "from": "demo",
+      "to": "howto"
+    },
+    {
+      "from": "howto",
+      "to": "dend"
+    },
+    {
+      "from": "has",
+      "to": "serve",
+      "text": "Yes"
+    },
+    {
+      "from": "serve",
+      "to": "list"
+    },
+    {
+      "from": "list",
+      "to": "call"
+    },
+    {
+      "from": "call",
+      "to": "which"
+    },
+    {
+      "from": "which",
+      "to": "w",
+      "text": "Weather"
+    },
+    {
+      "from": "which",
+      "to": "k",
+      "text": "Facts"
+    },
+    {
+      "from": "which",
+      "to": "c",
+      "text": "Convert"
+    },
+    {
+      "from": "which",
+      "to": "u",
+      "text": "Other"
+    },
+    {
+      "from": "w",
+      "to": "send"
+    },
+    {
+      "from": "k",
+      "to": "send"
+    },
+    {
+      "from": "c",
+      "to": "send"
+    },
+    {
+      "from": "u",
+      "to": "send"
+    },
+    {
+      "from": "send",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample weather and facts held in src/tools.py",
+    "Standard input and output",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "Python package mcp for server mode"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
