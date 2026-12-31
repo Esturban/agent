@@ -1,0 +1,182 @@
+{
+  "id": "19-multi-agent-notebook",
+  "name": "Supervisor with two workers",
+  "purpose": "A written answer to a sample task, researched by one agent and written up by another, for the notebook reader.",
+  "stack": [
+    {
+      "name": "Jupyter notebook",
+      "for": "Runs the workshop cell by cell"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Loops between supervisor and workers"
+    },
+    {
+      "name": "create_react_agent",
+      "for": "Builds the researcher and the writer"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "The OpenAI model behind every agent"
+    },
+    {
+      "name": "DuckDuckGoSearchResults",
+      "for": "Web search, up to 3 results"
+    },
+    {
+      "name": "MemorySaver",
+      "for": "Keeps the chat between turns"
+    },
+    {
+      "name": "pydantic",
+      "for": "Limits the choice of who is next"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Open the notebook and run it",
+      "lane": 0,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:33"
+    },
+    {
+      "id": "task",
+      "type": "serviceTask",
+      "text": "Take a sample task, stop after 8 steps",
+      "lane": 1,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:822"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Ask the model who is next",
+      "lane": 2,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:543"
+    },
+    {
+      "id": "who",
+      "type": "exclusiveGateway",
+      "text": "Who is next, by fixed rules?",
+      "lane": 1,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:546"
+    },
+    {
+      "id": "res",
+      "type": "serviceTask",
+      "text": "Research, with web search if wanted",
+      "lane": 2,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:674"
+    },
+    {
+      "id": "write",
+      "type": "serviceTask",
+      "text": "Write the answer from the research",
+      "lane": 2,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:684"
+    },
+    {
+      "id": "show",
+      "type": "serviceTask",
+      "text": "Print the answer",
+      "lane": 1,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:861"
+    },
+    {
+      "id": "more",
+      "type": "serviceTask",
+      "text": "Run two more turns in one saved chat",
+      "lane": 2,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:1090"
+    },
+    {
+      "id": "try",
+      "type": "userTask",
+      "text": "Try two exercises",
+      "lane": 0,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:1148"
+    },
+    {
+      "id": "keys",
+      "type": "serviceTask",
+      "text": "Build and test the sample solutions",
+      "lane": 2,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:1411"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Answers and message history on screen",
+      "lane": 0,
+      "source": "examples/19-multi-agent-notebook/multi_agent_workbook.ipynb:1419"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "task"
+    },
+    {
+      "from": "task",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "who"
+    },
+    {
+      "from": "who",
+      "to": "res",
+      "text": "researcher"
+    },
+    {
+      "from": "who",
+      "to": "write",
+      "text": "writer"
+    },
+    {
+      "from": "res",
+      "to": "ask"
+    },
+    {
+      "from": "write",
+      "to": "ask"
+    },
+    {
+      "from": "who",
+      "to": "show",
+      "text": "finished"
+    },
+    {
+      "from": "show",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "try"
+    },
+    {
+      "from": "try",
+      "to": "keys"
+    },
+    {
+      "from": "keys",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "DuckDuckGo web search"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Internet access for web search"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
