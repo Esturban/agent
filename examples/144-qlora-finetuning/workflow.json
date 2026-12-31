@@ -129,7 +129,7 @@
   ],
   "needs": [
     "A CUDA GPU, for example a Colab T4",
-    "torch, transformers, peft and bitsandbytes installed"
+    "torch, transformers, peft, datasets and bitsandbytes installed"
   ],
   "needed_by": [],
   "read": "code"
