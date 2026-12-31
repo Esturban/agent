@@ -1,0 +1,109 @@
+{
+  "id": "99-browser-agent-playwright",
+  "name": "Browser agent that summarises a page",
+  "purpose": "A short summary of a web page read through a real browser, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph create_react_agent",
+      "for": "Lets the model call tools until it answers"
+    },
+    {
+      "name": "PlayWrightBrowserToolkit",
+      "for": "Gives the model browser actions"
+    },
+    {
+      "name": "Playwright Chromium",
+      "for": "The browser that loads the page"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that drives and summarises"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Web browser"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a fixed summary task",
+      "lane": 0,
+      "source": "examples/99-browser-agent-playwright/main.py:15"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Choose the next action or write the summary",
+      "lane": 2,
+      "source": "examples/99-browser-agent-playwright/src/workflow.py:22"
+    },
+    {
+      "id": "tool",
+      "type": "exclusiveGateway",
+      "text": "Browser action asked for?",
+      "lane": 1,
+      "source": "examples/99-browser-agent-playwright/src/workflow.py:22"
+    },
+    {
+      "id": "act",
+      "type": "serviceTask",
+      "text": "Open or read the page",
+      "lane": 3,
+      "source": "examples/99-browser-agent-playwright/src/workflow.py:19"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Summary printed",
+      "lane": 0,
+      "source": "examples/99-browser-agent-playwright/main.py:17"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "think"
+    },
+    {
+      "from": "think",
+      "to": "tool"
+    },
+    {
+      "from": "tool",
+      "to": "act",
+      "text": "Yes"
+    },
+    {
+      "from": "act",
+      "to": "think"
+    },
+    {
+      "from": "tool",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "https://example.com",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "Playwright with Chromium installed"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
