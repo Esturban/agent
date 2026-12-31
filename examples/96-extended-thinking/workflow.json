@@ -1,0 +1,78 @@
+{
+  "id": "96-extended-thinking",
+  "name": "Answers with and without extended thinking",
+  "purpose": "Two answers to each puzzle, with and without extra reasoning time, for someone deciding whether that setting helps.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "anthropic",
+      "for": "Official library that calls the model"
+    },
+    {
+      "name": "claude-3-7-sonnet-20250219",
+      "for": "The Anthropic model that answers the puzzles"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each of 3 sample puzzles",
+      "lane": 0,
+      "source": "examples/96-extended-thinking/main.py:15"
+    },
+    {
+      "id": "plain",
+      "type": "serviceTask",
+      "text": "Answer without extended thinking",
+      "lane": 2,
+      "source": "examples/96-extended-thinking/main.py:21"
+    },
+    {
+      "id": "think",
+      "type": "serviceTask",
+      "text": "Answer again, thinking up to 8000 tokens",
+      "lane": 2,
+      "source": "examples/96-extended-thinking/main.py:22"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Both answers and a thinking preview printed",
+      "lane": 0,
+      "source": "examples/96-extended-thinking/main.py:30"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "plain"
+    },
+    {
+      "from": "plain",
+      "to": "think"
+    },
+    {
+      "from": "think",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample puzzles held in the code",
+    "Anthropic API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An Anthropic API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
