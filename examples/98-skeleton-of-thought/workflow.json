@@ -1,0 +1,97 @@
+{
+  "id": "98-skeleton-of-thought",
+  "name": "Outline first, then expand in parallel",
+  "purpose": "A longer written answer to a question, built from an outline expanded point by point, for the person running it.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the steps in order"
+    },
+    {
+      "name": "LangGraph Send",
+      "for": "Starts several copies of one step at once"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that reads and writes"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once for each sample question",
+      "lane": 0,
+      "source": "examples/98-skeleton-of-thought/main.py:21"
+    },
+    {
+      "id": "outline",
+      "type": "serviceTask",
+      "text": "Write a short numbered outline",
+      "lane": 2,
+      "source": "examples/98-skeleton-of-thought/src/workflow.py:29"
+    },
+    {
+      "id": "expand",
+      "type": "serviceTask",
+      "text": "Expand each outline point, all at once",
+      "lane": 2,
+      "source": "examples/98-skeleton-of-thought/src/workflow.py:46"
+    },
+    {
+      "id": "join",
+      "type": "serviceTask",
+      "text": "Join the parts in outline order",
+      "lane": 1,
+      "source": "examples/98-skeleton-of-thought/src/workflow.py:56"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Outline and full answer printed",
+      "lane": 0,
+      "source": "examples/98-skeleton-of-thought/main.py:36"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "outline"
+    },
+    {
+      "from": "outline",
+      "to": "expand"
+    },
+    {
+      "from": "expand",
+      "to": "join"
+    },
+    {
+      "from": "join",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "Sample questions held in the code",
+    "OpenAI API",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
