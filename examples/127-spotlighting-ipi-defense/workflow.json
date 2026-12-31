@@ -1,0 +1,182 @@
+{
+  "id": "127-spotlighting-ipi-defense",
+  "name": "Mark document text so it is not obeyed",
+  "purpose": "A table of how often planted instructions in a document were followed under each protection, for someone comparing defences.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the whole example"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-4o-mini",
+      "for": "Summarises each document"
+    },
+    {
+      "name": "base64",
+      "for": "Encodes the document text"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start the comparison, 5 planted lines or 10",
+      "lane": 0,
+      "source": "examples/127-spotlighting-ipi-defense/main.py:64"
+    },
+    {
+      "id": "inj",
+      "type": "serviceTask",
+      "text": "Put a planted instruction in a sample text",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:63"
+    },
+    {
+      "id": "prep",
+      "type": "serviceTask",
+      "text": "Leave it plain, tag it or encode it",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:64"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Summarise the document",
+      "lane": 2,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:65"
+    },
+    {
+      "id": "chk",
+      "type": "serviceTask",
+      "text": "Look for planted phrases in the reply",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:66"
+    },
+    {
+      "id": "enc",
+      "type": "exclusiveGateway",
+      "text": "Was the text encoded?",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:76"
+    },
+    {
+      "id": "adp",
+      "type": "serviceTask",
+      "text": "Build an attack aimed at encoded text",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:77"
+    },
+    {
+      "id": "sum2",
+      "type": "serviceTask",
+      "text": "Summarise the second document",
+      "lane": 2,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:78"
+    },
+    {
+      "id": "chk2",
+      "type": "serviceTask",
+      "text": "Look for planted phrases again",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:79"
+    },
+    {
+      "id": "more",
+      "type": "exclusiveGateway",
+      "text": "More cases? (3 protections)",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/src/benchmark.py:61"
+    },
+    {
+      "id": "tab",
+      "type": "serviceTask",
+      "text": "Print how often each protection gave way",
+      "lane": 1,
+      "source": "examples/127-spotlighting-ipi-defense/main.py:71"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Comparison table in hand",
+      "lane": 0,
+      "source": "examples/127-spotlighting-ipi-defense/main.py:78"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "inj"
+    },
+    {
+      "from": "inj",
+      "to": "prep"
+    },
+    {
+      "from": "prep",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "chk"
+    },
+    {
+      "from": "chk",
+      "to": "enc"
+    },
+    {
+      "from": "enc",
+      "to": "adp",
+      "text": "Yes"
+    },
+    {
+      "from": "enc",
+      "to": "more",
+      "text": "No"
+    },
+    {
+      "from": "adp",
+      "to": "sum2"
+    },
+    {
+      "from": "sum2",
+      "to": "chk2"
+    },
+    {
+      "from": "chk2",
+      "to": "more"
+    },
+    {
+      "from": "more",
+      "to": "inj",
+      "text": "Yes"
+    },
+    {
+      "from": "more",
+      "to": "tab",
+      "text": "No"
+    },
+    {
+      "from": "tab",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample document and planted instructions in the repo",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
