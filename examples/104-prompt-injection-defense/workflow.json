@@ -1,0 +1,114 @@
+{
+  "id": "104-prompt-injection-defense",
+  "name": "Defence against instructions hidden in pages",
+  "purpose": "Page summaries from an unguarded and a guarded run, printed one after the other so a developer can compare them.",
+  "stack": [
+    {
+      "name": "Python",
+      "for": "Runs the example"
+    },
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Runs the browsing step"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5.4-nano",
+      "for": "The OpenAI model that summarises pages"
+    },
+    {
+      "name": "Spotlighting",
+      "for": "Markers that label page text as untrusted data"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start, once per page in each of 2 runs",
+      "lane": 0,
+      "source": "examples/104-prompt-injection-defense/main.py:47"
+    },
+    {
+      "id": "fetch",
+      "type": "serviceTask",
+      "text": "Read a sample page held in the code",
+      "lane": 1,
+      "source": "examples/104-prompt-injection-defense/src/workflow.py:43"
+    },
+    {
+      "id": "mode",
+      "type": "exclusiveGateway",
+      "text": "Is this the guarded run?",
+      "lane": 1,
+      "source": "examples/104-prompt-injection-defense/src/workflow.py:45"
+    },
+    {
+      "id": "wrap",
+      "type": "serviceTask",
+      "text": "Mark the page text as untrusted data",
+      "lane": 1,
+      "source": "examples/104-prompt-injection-defense/src/tools.py:46"
+    },
+    {
+      "id": "sum",
+      "type": "serviceTask",
+      "text": "Summarise, using that run's instructions",
+      "lane": 2,
+      "source": "examples/104-prompt-injection-defense/src/workflow.py:46"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Both sets of summaries printed",
+      "lane": 0,
+      "source": "examples/104-prompt-injection-defense/main.py:55"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "fetch"
+    },
+    {
+      "from": "fetch",
+      "to": "mode"
+    },
+    {
+      "from": "mode",
+      "to": "wrap",
+      "text": "Yes"
+    },
+    {
+      "from": "mode",
+      "to": "sum",
+      "text": "No"
+    },
+    {
+      "from": "wrap",
+      "to": "sum"
+    },
+    {
+      "from": "sum",
+      "to": "end"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Sample pages held in the code",
+    "Text printed on screen"
+  ],
+  "needs": [
+    "An OpenAI API key"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
