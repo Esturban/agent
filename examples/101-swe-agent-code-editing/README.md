@@ -3,7 +3,12 @@ teaching_ready: true
 ---
 # 101 · SWE-Agent Code Editing
 
-SWE-agent style code repair: the agent gets a buggy Python file and a failing test suite, then uses `view_file`, `edit_file`, and `run_tests` tools to iterate until all tests pass — no human involvement (Yang et al. 2024).
+SWE-agent style code repair: the agent gets a buggy Python file and a failing test suite, then uses `view_file`, `edit_file`, and `run_tests` tools to iterate until the model stops calling tools — no human involvement (Yang et al. 2024).
+
+<picture>
+  <source media="(max-width: 767px)" srcset="workflow-phone.svg">
+  <img alt="A model views, edits and tests sample Python files in a loop until it stops asking for tools, then the messages are printed." src="workflow.svg">
+</picture>
 
 ## Run
 
