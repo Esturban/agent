@@ -1,0 +1,172 @@
+{
+  "id": "2-multi-tool-rag",
+  "name": "Answer from stored docs or the web",
+  "purpose": "A printed answer to one fixed question about language models for the person running it, drawing on two stored manuals or a web search.",
+  "stack": [
+    {
+      "name": "LangGraph StateGraph",
+      "for": "Loops between the model and the tools"
+    },
+    {
+      "name": "ChatOpenAI",
+      "for": "LangChain class that calls the model"
+    },
+    {
+      "name": "gpt-5-nano",
+      "for": "The OpenAI model that asks and answers"
+    },
+    {
+      "name": "text-embedding-3-small",
+      "for": "Turns text into searchable numbers"
+    },
+    {
+      "name": "Qdrant",
+      "for": "Cloud store that keeps both manuals"
+    },
+    {
+      "name": "BraveSearch",
+      "for": "Searches the web, 3 results"
+    },
+    {
+      "name": "HuggingFaceDatasetLoader",
+      "for": "Downloads the two manual datasets"
+    }
+  ],
+  "lanes": [
+    "Person running it",
+    "Script",
+    "AI model",
+    "Qdrant cloud"
+  ],
+  "steps": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "text": "Start with a fixed question",
+      "lane": 0,
+      "source": "examples/2-multi-tool-rag/main.py:246"
+    },
+    {
+      "id": "load",
+      "type": "serviceTask",
+      "text": "Load 40 documents from each of two sets",
+      "lane": 1,
+      "source": "examples/2-multi-tool-rag/main.py:37"
+    },
+    {
+      "id": "split",
+      "type": "serviceTask",
+      "text": "Cut them into pieces",
+      "lane": 1,
+      "source": "examples/2-multi-tool-rag/src/utils.py:11"
+    },
+    {
+      "id": "check",
+      "type": "serviceTask",
+      "text": "Check which pieces are already stored",
+      "lane": 3,
+      "source": "examples/2-multi-tool-rag/src/dedup.py:24"
+    },
+    {
+      "id": "add",
+      "type": "serviceTask",
+      "text": "Store pieces not found, up to 3 tries",
+      "lane": 3,
+      "source": "examples/2-multi-tool-rag/main.py:117"
+    },
+    {
+      "id": "pic",
+      "type": "serviceTask",
+      "text": "Save a picture of the flow",
+      "lane": 1,
+      "source": "examples/2-multi-tool-rag/main.py:224"
+    },
+    {
+      "id": "ask",
+      "type": "serviceTask",
+      "text": "Model reads the question and results",
+      "lane": 2,
+      "source": "examples/2-multi-tool-rag/main.py:208"
+    },
+    {
+      "id": "want",
+      "type": "exclusiveGateway",
+      "text": "Does the model ask for a tool?",
+      "lane": 1,
+      "source": "examples/2-multi-tool-rag/main.py:195"
+    },
+    {
+      "id": "tool",
+      "type": "serviceTask",
+      "text": "Search a manual or the web, as asked",
+      "lane": 1,
+      "source": "examples/2-multi-tool-rag/main.py:185"
+    },
+    {
+      "id": "end",
+      "type": "endEvent",
+      "text": "Each turn printed, the answer last",
+      "lane": 0,
+      "source": "examples/2-multi-tool-rag/main.py:240"
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "load"
+    },
+    {
+      "from": "load",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "check"
+    },
+    {
+      "from": "check",
+      "to": "add"
+    },
+    {
+      "from": "add",
+      "to": "pic"
+    },
+    {
+      "from": "pic",
+      "to": "ask"
+    },
+    {
+      "from": "ask",
+      "to": "want"
+    },
+    {
+      "from": "want",
+      "to": "tool",
+      "text": "Yes"
+    },
+    {
+      "from": "tool",
+      "to": "ask"
+    },
+    {
+      "from": "want",
+      "to": "end",
+      "text": "No"
+    }
+  ],
+  "touches": [
+    "OpenAI API",
+    "Qdrant cloud",
+    "Brave Search API",
+    "Two Hugging Face datasets",
+    "A graph picture saved to examples/2-external-vdb"
+  ],
+  "needs": [
+    "An OpenAI API key",
+    "A Qdrant cloud URL and key",
+    "A Brave Search API key",
+    "Internet access"
+  ],
+  "needed_by": [],
+  "read": "code"
+}
